@@ -274,11 +274,13 @@ h1 em {
 
 .pup {
   width: 100%;
-  max-width: 420px;
+  max-width: 360px;
+  max-height: 360px;
+  object-fit: cover;
   justify-self: end;
-  filter: drop-shadow(0 10px 20px #000a);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
-
 .aw {
   position: absolute;
   width: 130px;
@@ -532,7 +534,8 @@ footer nav a {
   }
 
   .pup {
-    max-width: 300px;
+    max-width: 280px;
+    max-height: 260px;
     justify-self: center;
   }
 
