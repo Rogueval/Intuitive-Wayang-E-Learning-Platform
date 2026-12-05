@@ -1,0 +1,1 @@
+// Skrip khusus halaman Wayang (wayang.html). Hanya diedit oleh pengerja bagian Wayang.
