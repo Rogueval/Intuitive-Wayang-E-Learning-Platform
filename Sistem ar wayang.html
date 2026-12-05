@@ -18,7 +18,7 @@ h2,.nm,.tile i,.chip b{font-family:Almendra,Georgia,serif;font-weight:700}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .6s}
 video.on{opacity:1}
 #lamp{position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 30%,#fff,rgba(255,255,255,.5) 38%,transparent 72%)}
-.pp{position:absolute;left:0;top:0;height:46vh;box-sizing:border-box;padding-bottom:8.3vh;display:flex;align-items:flex-end;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 0 10px rgba(231,211,74,.6))}
+.pp{position:absolute;left:0;top:0;height:50vh;box-sizing:border-box;padding-bottom:8.3vh;display:flex;align-items:flex-end;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 0 10px rgba(231,211,74,.6))}
 .pp.near{filter:drop-shadow(0 0 22px #fff)}
 .pp:after{content:"";position:absolute;left:50%;bottom:0;width:5px;height:9.5vh;margin-left:-2px;border-radius:2px;background:linear-gradient(#a98550,#5a3d1d)}
 .fig{position:relative;height:calc(var(--r,1)*100%)}
@@ -91,7 +91,7 @@ body.th .bar{background:#000}
 <div id="grid"></div>
 <div class="go"><button id="goC">📷 Mode kamera</button><button id="goT">🕯 Mode teater</button></div>
 <button class="lnk" id="goN">Tanpa kamera: seret dengan jari atau mouse</button>
-<p class="how">Genggam atau cubit untuk memegang wayang, miringkan tangan untuk memutarnya. Saat mencubit, buka jari tengah (atau jari manis dan kelingking) untuk mengangkat lengan wayang. Tunjuk tombol dengan telunjuk selama 1 detik untuk memilih.</p></div></div>
+<p class="how">Genggam atau cubit untuk memegang wayang, miringkan tangan untuk memutarnya. Balikkan telapak tangan sambil menggenggam selama sekitar setengah detik untuk membalik wayang. Saat mencubit, buka jari tengah (atau jari manis dan kelingking) untuk mengangkat lengan wayang. Tunjuk tombol dengan telunjuk selama 1 detik untuk memilih.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <script>
 const $=s=>document.querySelector(s),v=$('video'),stage=$('#stage'),st=$('#st'),bar=$('#bar'),lamp=$('#lamp'),sel=$('#sel'),big=$('#big');
@@ -103,11 +103,11 @@ const S=[
 {i:4,n:4,w:'Sadewa',s:'Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan',v:'Sadewa dikenal bijak, tenang, dan luas ilmunya. Ia mencontohkan keputusan yang diambil dengan hikmat lewat musyawarah.'},
 {i:2,n:5,w:'Arjuna',s:'Keadilan Sosial bagi Seluruh Rakyat Indonesia',v:'Arjuna adalah ksatria rendah hati yang menegakkan kebenaran dan melindungi rakyat, agar keadilan dirasakan oleh semua.'}];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-let NP=1,act=0,sl=[0,1],mode='cam',camOn=false,running=false,fl=1,ai=null,ptrP=null,HP=[],dw={el:null,t:0,done:null};
+let NP=1,act=0,sl=[0,1],mode='cam',camOn=false,running=false,fl=1,ai=null,ptrP=null,HP=[],previousHands={},dw={el:null,t:0,done:null};
 $('#grid').innerHTML=S.map((c,k)=>`<button class="tile" data-k="${k}"><img src="${IMG[c.i].full}" alt=""><i>${c.n}</i><span>${c.w}</span></button>`).join('');
 bar.innerHTML=S.map((c,k)=>`<button class="chip dw" data-k="${k}"><img src="${IMG[c.i].full}" alt=""><b>${c.n}</b><small>${c.w}</small></button>`).join('');
 const tiles=[...document.querySelectorAll('.tile')],chips=[...bar.children],dws=[...document.querySelectorAll('.dw')];
-const PU=[0,1].map(i=>{const el=document.createElement('div');el.className='pp';stage.append(el);return{i,el,pos:{x:0,y:0},H:null,held:false,src:null,off:{x:0,y:0},ang:0,av:0,ta:0,sc:1,ts:1,s0:1,sz0:0,seen:0,arms:[]}});
+const PU=[0,1].map(i=>{const el=document.createElement('div');el.className='pp';stage.append(el);return{i,el,pos:{x:0,y:0},H:null,held:false,src:null,off:{x:0,y:0},ang:0,av:0,ta:0,sc:1,ts:1,s0:1,sz0:0,seen:0,flip:false,flipSide:0,flipCandidate:0,flipSince:0,lastFlip:0,arms:[]}});
 const curs=[0,1].map(()=>{const d=document.createElement('div');d.className='cur';d.hidden=true;document.body.append(d);return d});
 const R=p=>p.el.offsetHeight*p.sc*.6;
 function setChar(s,k){const p=PU[s],i=S[k].i,d=RIG[i],f=document.createElement('div');f.className='fig';f.style.aspectRatio=d.w+'/'+d.h;
@@ -129,20 +129,20 @@ function setMode(m){mode=m;document.body.classList.toggle('th',m=='th');v.classL
 $('#md').onclick=()=>setMode(mode=='th'?'cam':'th');
 $('#bk').onclick=()=>{PU.forEach(drop);sel.hidden=false;renderSel()};
 $('#goC').onclick=()=>start('cam',1);$('#goT').onclick=()=>start('th',1);$('#goN').onclick=()=>start('th',0);
-function grab(p,c,size,src,now){p.held=true;p.src=src;p.H=c;p.seen=now;p.off={x:p.pos.x-c.x,y:p.pos.y-c.y};p.s0=p.sc;p.sz0=size||0;act=p.i;ui()}
-function drop(p){p.held=false;p.src=null;if(ptrP===p)ptrP=null;p.arms.forEach(a=>a.r=0)}
-(function tick(){const th=mode=='th',now=performance.now();
+function grab(p,c,size,src,now,palmSide=0){p.held=true;p.src=src;p.H=c;p.seen=now;p.off={x:p.pos.x-c.x,y:p.pos.y-c.y};p.s0=p.sc;p.sz0=size||0;p.flipSide=Math.abs(palmSide)>.18?Math.sign(palmSide):0;p.flipCandidate=0;p.flipSince=0;p.lastFlip=now-900;act=p.i;ui()}
+function drop(p){p.held=false;p.src=null;p.flipSide=0;p.flipCandidate=0;p.flipSince=0;if(ptrP===p)ptrP=null;p.arms.forEach(a=>a.r=0)}
+(function tick(){const th=mode=='th',now=performance.now(),barY=th?bar.getBoundingClientRect().top:0;
 if(th){fl+=(.8+.2*Math.random()-fl)*.15;lamp.style.opacity=fl}
-PU.slice(0,NP).forEach(p=>{
+PU.forEach(p=>{if(p.i>=NP)return;
 if(p.src=='ptr')p.seen=now;
 if(p.held&&now-p.seen>700)drop(p);
 let vx=0;
 if(p.held){p.off.x*=.88;p.off.y*=.88;vx=clamp((p.H.x+p.off.x-p.pos.x)*.4,-12,12);p.pos.x+=vx;p.pos.y+=(p.H.y+p.off.y-p.pos.y)*.4}
-else if(th)p.pos.y+=(bar.getBoundingClientRect().top+.12*p.el.offsetHeight*p.sc-p.pos.y)*.1;
+else if(th)p.pos.y+=(barY+.12*p.el.offsetHeight*p.sc-p.pos.y)*.1;
 p.av+=((p.held?p.ta:0)-p.ang)*.06-vx*.12;p.av*=.86;p.ang+=p.av;p.sc+=(p.ts-p.sc)*.15;
 p.arms.forEach(a=>{a.v+=((p.held?a.s*a.r*80:0)-a.a)*.1+vx*.18;a.v*=.84;a.a+=a.v;a.el.style.transform=`rotate(${a.a}deg)`});
 if(th)p.el.style.setProperty('--b',(.8+Math.max(0,p.sc-.7)*2.4)+'px');
-p.el.style.transform=`translate(${p.pos.x}px,${p.pos.y}px) rotate(${p.ang}deg) scale(${p.sc}) translate(-50%,-94%)`;
+p.el.style.transform=`translate(${p.pos.x}px,${p.pos.y}px) rotate(${p.ang}deg) scale(${p.sc}) scaleX(${p.flip?-1:1}) translate(-50%,-94%)`;
 p.el.classList.toggle('near',!th&&!p.held&&HP.some(h=>dist(h,p.pos)<R(p)))});
 requestAnimationFrame(tick)})();
 const pxy=e=>({x:e.clientX,y:e.clientY});
@@ -156,27 +156,32 @@ const map=p=>{const w=v.videoWidth,h=v.videoHeight,W=innerWidth,H=innerHeight,s=
 function dwell(p,now){const e=p&&document.elementFromPoint(p.x,p.y),b=e&&e.closest('.dw')||null;
 if(b!==dw.el){if(b!==dw.done)dw.done=null;dw.el=b;dw.t=now;dws.forEach(c=>c.style.setProperty('--p',0));return}
 if(b&&b!==dw.done){const k=Math.min((now-dw.t)/1000,1);b.style.setProperty('--p',k);if(k>=1){dw.done=b;b.style.setProperty('--p',0);b.click()}}}
-function hand(l){const P=l.map(map),m={x:0,y:0};[0,5,9,13,17].forEach(i=>{m.x+=P[i].x/5;m.y+=P[i].y/5});
+function hand(l,label){const now=performance.now(),key=label||'hand',old=previousHands[key],smooth=l.map((p,i)=>old&&now-old.at<500?{x:old.points[i].x+(p.x-old.points[i].x)*.62,y:old.points[i].y+(p.y-old.points[i].y)*.62,z:p.z}:p);previousHands[key]={points:smooth,at:now};
+const P=smooth.map(map),m={x:0,y:0};[0,5,9,13,17].forEach(i=>{m.x+=P[i].x/5;m.y+=P[i].y/5});
 const size=dist(P[0],P[9]),dd=i=>dist(P[i],m)/size,ex=i=>clamp((dd(i)-.9)/.8,0,1);
 return{c:m,tip:P[8],size,f:(dd(8)+dd(12)+dd(16)+dd(20))/4,pn:dist(P[4],P[8])/size,
 point:dd(8)>1.5&&dd(12)<1.2&&dd(16)<1.2&&dd(20)<1.2,
-roll:clamp((Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)*180/Math.PI+90+540)%360-180,-75,75),e0:ex(12),e1:(ex(16)+ex(20))/2}}
-function run(hs){const now=performance.now(),used=new Set(),ps=PU.slice(0,NP);HP=hs.map(h=>h.c);
-ps.forEach(p=>{if(!(p.held&&p.src=='hand'))return;
+roll:clamp((Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)*180/Math.PI+90+540)%360-180,-75,75),e0:ex(12),e1:(ex(16)+ex(20))/2,palmSide:(P[4].x-P[17].x)/Math.max(dist(P[5],P[17]),1)}}
+function run(hs){const now=performance.now(),used=new Set();HP=hs.map(h=>h.c);
+PU.forEach(p=>{if(p.i>=NP||!(p.held&&p.src=='hand'))return;
 let b=-1,bd=innerWidth*.5;hs.forEach((h,j)=>{if(!used.has(j)){const d=dist(h.c,p.H);if(d<bd){bd=d;b=j}}});
 if(b<0)return;used.add(b);const h=hs[b];
 if(h.point||!(h.pn<.6||h.f<1.45)){drop(p);return}
-p.seen=now;p.H=h.c;p.ta=h.roll;if(h.size&&p.sz0)p.ts=clamp(p.s0*h.size/p.sz0,.6,1.9);
+p.seen=now;p.H=h.c;p.ta=h.roll;if(h.size&&p.sz0){const target=clamp(p.s0*h.size/p.sz0,.86,1.16);if(Math.abs(target-p.ts)>.012)p.ts+=(target-p.ts)*.22}
+const side=Math.abs(h.palmSide)>.18?Math.sign(h.palmSide):0;
+if(side&&p.flipSide&&side!==p.flipSide){if(p.flipCandidate!==side){p.flipCandidate=side;p.flipSince=now}else if(now-p.flipSince>=450&&now-p.lastFlip>=900){p.flip=!p.flip;p.flipSide=side;p.flipCandidate=0;p.flipSince=0;p.lastFlip=now}}
+else{p.flipCandidate=0;p.flipSince=0}
 const pinch=h.pn<.6;p.arms.forEach(a=>a.r=pinch?(a.f?h.e1:h.e0):0)});
 hs.forEach((h,j)=>{if(used.has(j)||h.point||!(h.f<1.1||h.pn<.35))return;
-let b=null,bd=1e9;ps.forEach(p=>{if(p.held)return;const d=dist(h.c,p.pos);if(d<R(p)&&d<bd){bd=d;b=p}});
-if(b){used.add(j);grab(b,h.c,h.size,'hand',now)}});
+let b=null,bd=1e9;PU.forEach(p=>{if(p.i>=NP||p.held)return;const d=dist(h.c,p.pos);if(d<R(p)&&d<bd){bd=d;b=p}});
+if(b){used.add(j);grab(b,h.c,h.size,'hand',now,h.palmSide)}});
 curs.forEach((c,j)=>{const h=hs[j];c.hidden=!h;if(h){const q=h.point?h.tip:h.c;c.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%)`;c.classList.toggle('g',used.has(j)||(!h.point&&(h.f<1.1||h.pn<.35)))}});
 const ph=hs.find(h=>h.point);dwell(ph?ph.tip:null,now)}
-const cv=document.createElement('canvas');cv.width=64;cv.height=48;const cx=cv.getContext('2d',{willReadFrequently:true});let pg=null;
-function motion(){cx.drawImage(v,0,0,64,48);const d=cx.getImageData(0,0,64,48).data,g=new Uint16Array(3072);let n=0,sx=0,sy=0;
-for(let i=0;i<3072;i++){g[i]=d[i*4]+d[i*4+1]+d[i*4+2];if(pg&&Math.abs(g[i]-pg[i])>110){n++;sx+=i%64;sy+=(i/64)|0}}
-pg=g;if(n>30){const c=map({x:sx/n/64,y:sy/n/48});run([{c,tip:c,size:0,f:2,pn:.1,point:false,roll:0,e0:0,e1:0}])}else run([])}
+const cv=document.createElement('canvas');cv.width=64;cv.height=48;const cx=cv.getContext('2d',{willReadFrequently:true});let previousGray=new Uint16Array(3072),currentGray=new Uint16Array(3072),hasPreviousFrame=false;
+function motion(){cx.drawImage(v,0,0,64,48);const d=cx.getImageData(0,0,64,48).data;let n=0,sx=0,sy=0;
+for(let i=0;i<3072;i++){const value=d[i*4]+d[i*4+1]+d[i*4+2];currentGray[i]=value;if(hasPreviousFrame&&Math.abs(value-previousGray[i])>110){n++;sx+=i%64;sy+=(i/64)|0}}
+const tmp=previousGray;previousGray=currentGray;currentGray=tmp;hasPreviousFrame=true;
+if(n>30){const c=map({x:sx/n/64,y:sy/n/48});run([{c,tip:c,size:0,f:2,pn:.1,point:false,roll:0,e0:0,e1:0,palmSide:0}])}else run([])}
 async function start(m,useCam){sel.hidden=true;setMode(m);PU.forEach((p,s)=>setChar(s,sl[s]));layout();ui();
 if(!useCam){st.textContent='Tekan wayang lalu seret dengan jari atau mouse. Putar roda mouse untuk mengangkat lengan.';return}
 if(running)return;running=true;st.textContent='Meminta izin kamera…';
@@ -184,7 +189,7 @@ try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'us
 catch(e){running=false;st.textContent='Kamera tidak bisa dipakai. Tekan wayang lalu seret dengan jari atau mouse.';return}
 st.textContent='Memuat AI pelacak tangan…';
 try{const h=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});
-h.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});h.onResults(r=>run((r.multiHandLandmarks||[]).map(hand)));
+h.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.68,minTrackingConfidence:.62});h.onResults(r=>{const landmarks=r.multiHandLandmarks||[],meta=r.multiHandedness||[];run(landmarks.map((points,i)=>hand(points,(meta[i]&&meta[i].label)||'hand'+i)))});
 await Promise.race([h.initialize(),new Promise((_,j)=>setTimeout(j,15000))]);ai=h;
 st.textContent='AI aktif. Genggam atau cubit untuk memegang wayang, buka jari lain untuk mengangkat lengannya.'}
 catch(e){st.textContent='Mode sederhana: lambaikan tangan di atas wayang. Model AI tidak termuat.'}

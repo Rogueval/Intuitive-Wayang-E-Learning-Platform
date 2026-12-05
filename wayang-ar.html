@@ -20,7 +20,15 @@
         <p>Jelajahi Pandawa Lima dalam augmented reality. Mode kamera memerlukan HTTPS atau localhost.</p>
       </div>
       <section class="wayang-ar-app" aria-label="Sistem Wayang Augmented Reality">
-        <div id="stage"><video playsinline muted></video><div id="lamp"></div></div>
+        <div id="stage">
+          <div id="lamp"></div>
+          <div class="candle"><i></i></div>
+          <div class="candle right"><i></i></div>
+          <div id="debugPreview">
+            <video playsinline muted></video>
+            <canvas id="wire"></canvas>
+          </div>
+        </div>
         <div class="top">
           <div class="card" id="cd">
             <h1><span id="no"></span> · <span id="sl"></span></h1>
@@ -30,10 +38,17 @@
           </div>
           <div class="ctl">
             <button class="btn dw" id="md"></button>
+            <button class="btn dw" id="flip" aria-pressed="false">↔ Balik wayang</button>
             <button class="btn dw" id="bk">☰ Pilih wayang</button>
           </div>
         </div>
         <div class="bar" id="bar"></div>
+        <div class="debug-info" id="debugInfo" hidden aria-live="polite">
+          <b>Pelacakan langsung</b>
+          <span id="debugStats"></span>
+          <span id="debugHeld"></span>
+          <span id="debugPair" hidden></span>
+        </div>
         <div id="sel">
           <div id="big"></div>
           <div id="side">
@@ -49,14 +64,15 @@
               <div class="nm" id="pn"></div>
               <div class="sl" id="ps"></div>
               <p id="pd"></p>
+              <p class="pair-story" id="relation" hidden></p>
             </div>
             <div id="grid"></div>
             <div class="go">
-              <button id="goC">📷 Mode kamera</button>
-              <button id="goT">🕯 Mode teater</button>
+              <button id="goStage">🎭 Mode panggung</button>
+              <button id="goDebug">🧪 Mode debug</button>
             </div>
-            <button class="lnk" id="goN">Tanpa kamera: seret dengan jari atau mouse</button>
-            <p class="how">Genggam atau cubit untuk memegang wayang, miringkan tangan untuk memutarnya. Saat mencubit, buka jari tengah (atau jari manis dan kelingking) untuk mengangkat lengan wayang. Tunjuk tombol dengan telunjuk selama 1 detik untuk memilih.</p>
+            <button class="lnk" id="goN">Tanpa kamera: gunakan sentuhan atau mouse</button>
+            <p class="how">Mode panggung memberi efek layar dan cahaya lilin. Mode debug menampilkan pratinjau kamera, wireframe tangan, dan status pelacakan. Genggam atau cubit untuk memegang wayang; miringkan tangan untuk memutarnya. Balikkan telapak sambil menggenggam selama sekitar setengah detik untuk membalik wayang. Rentangkan jari tengah atau jari manis untuk menggerakkan lengan. Gunakan “Balik wayang” untuk membalik arah hadap secara manual.</p>
           </div>
         </div>
       </section>

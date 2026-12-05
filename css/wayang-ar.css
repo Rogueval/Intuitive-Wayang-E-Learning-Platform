@@ -55,19 +55,46 @@
   opacity: 0.16;
 }
 
-.wayang-ar-app video {
+.wayang-ar-app #debugPreview {
+  position: absolute;
+  right: 12px;
+  bottom: 82px;
+  z-index: 1;
+  display: none;
+  width: min(36%, 300px);
+  overflow: hidden;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: var(--bg2);
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+.wayang-ar-app.debug #debugPreview {
+  display: block;
+}
+
+.wayang-ar-app #debugPreview video,
+.wayang-ar-app #debugPreview canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.wayang-ar-app #debugPreview video {
   object-fit: cover;
   transform: scaleX(-1);
   opacity: 0;
   transition: opacity 0.6s;
 }
 
-.wayang-ar-app video.on {
+.wayang-ar-app #debugPreview video.on {
   opacity: 1;
+}
+
+.wayang-ar-app #debugPreview canvas {
+  pointer-events: none;
 }
 
 .wayang-ar-app #lamp {
@@ -77,12 +104,53 @@
   background: radial-gradient(circle at 50% 30%, #fff, rgba(255, 255, 255, 0.5) 38%, transparent 72%);
 }
 
+.wayang-ar-app .candle {
+  position: absolute;
+  bottom: 78px;
+  left: 7%;
+  z-index: 1;
+  display: none;
+  width: 18px;
+  height: 42px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #5a3920, #d6b174 48%, #5a3920);
+  box-shadow: 0 0 28px 8px rgba(244, 179, 73, 0.24);
+  pointer-events: none;
+}
+
+.wayang-ar-app .candle.right {
+  right: 7%;
+  left: auto;
+}
+
+.wayang-ar-app .candle i {
+  position: absolute;
+  top: -18px;
+  left: 6px;
+  width: 8px;
+  height: 16px;
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(ellipse at 50% 72%, #fff4bd 0 20%, #ffb638 50%, rgba(255, 129, 22, 0) 78%);
+  filter: drop-shadow(0 0 7px #ffae36);
+  animation: wayang-ar-flame 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes wayang-ar-flame {
+  to {
+    transform: rotate(7deg) scale(0.86, 1.12);
+  }
+}
+
+.wayang-ar-app.th .candle {
+  display: block;
+}
+
 .wayang-ar-app .pp {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
-  height: 46%;
+  height: 50%;
   box-sizing: border-box;
   padding-bottom: 8.3%;
   align-items: flex-end;
@@ -187,6 +255,36 @@
   background: #000;
 }
 
+.wayang-ar-app.debug #stage {
+  background: var(--bg2);
+}
+
+.wayang-ar-app.debug #stage::before {
+  display: none;
+}
+
+.wayang-ar-app.debug .pp,
+.wayang-ar-app.debug .pp.near {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6));
+}
+
+.wayang-ar-app.debug .fig {
+  filter: none;
+  opacity: 1;
+}
+
+.wayang-ar-app.debug .pp::after {
+  background: linear-gradient(#a98550, #5a3d1d);
+}
+
+.wayang-ar-app.debug .cur {
+  border-color: var(--gold);
+}
+
+.wayang-ar-app.debug .cur.g {
+  background: rgba(224, 172, 76, 0.38);
+}
+
 .wayang-ar-app .top {
   position: absolute;
   top: 0;
@@ -241,6 +339,35 @@
   display: none;
 }
 
+.wayang-ar-app .debug-info {
+  position: absolute;
+  bottom: 82px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  width: min(48%, 360px);
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.wayang-ar-app .debug-info b {
+  color: var(--gold2);
+}
+
+.wayang-ar-app .pair-story {
+  padding: 8px 10px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  background: rgba(224, 172, 76, 0.1);
+}
+
 .wayang-ar-app .ctl {
   display: flex;
   flex-direction: column;
@@ -254,6 +381,11 @@
   background: var(--panel);
   font-size: 14px;
   cursor: pointer;
+}
+
+.wayang-ar-app .btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1b0f0a;
 }
 
 .wayang-ar-app .dw {
@@ -560,6 +692,24 @@
 
   .wayang-ar-app .chip {
     height: 58px;
+  }
+
+  .wayang-ar-app #debugPreview {
+    right: 8px;
+    bottom: 74px;
+    width: min(42%, 220px);
+  }
+
+  .wayang-ar-app .debug-info {
+    bottom: 74px;
+    left: 8px;
+    width: calc(58% - 24px);
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .wayang-ar-app .candle {
+    bottom: 72px;
   }
 }
 

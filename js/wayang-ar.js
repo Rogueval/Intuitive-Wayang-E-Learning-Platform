@@ -8,11 +8,11 @@ const S=[
 {i:4,n:4,w:'Sadewa',s:'Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan',v:'Sadewa dikenal bijak, tenang, dan luas ilmunya. Ia mencontohkan keputusan yang diambil dengan hikmat lewat musyawarah.'},
 {i:2,n:5,w:'Arjuna',s:'Keadilan Sosial bagi Seluruh Rakyat Indonesia',v:'Arjuna adalah ksatria rendah hati yang menegakkan kebenaran dan melindungi rakyat, agar keadilan dirasakan oleh semua.'}];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-let NP=1,act=0,sl=[0,1],mode='cam',camOn=false,running=false,fl=1,ai=null,ptrP=null,HP=[],dw={el:null,t:0,done:null};
+let NP=1,act=0,sl=[0,1],mode='th',camOn=false,running=false,fl=1,ai=null,ptrP=null,HP=[],dw={el:null,t:0,done:null},previousHands={},fps=0,lastResult=0;
 $('#grid').innerHTML=S.map((c,k)=>`<button class="tile" data-k="${k}"><img src="${IMG[c.i].full}" alt=""><i>${c.n}</i><span>${c.w}</span></button>`).join('');
 bar.innerHTML=S.map((c,k)=>`<button class="chip dw" data-k="${k}"><img src="${IMG[c.i].full}" alt=""><b>${c.n}</b><small>${c.w}</small></button>`).join('');
 const tiles=[...app.querySelectorAll('.tile')],chips=[...bar.children],dws=[...app.querySelectorAll('.dw')];
-const PU=[0,1].map(i=>{const el=document.createElement('div');el.className='pp';stage.append(el);return{i,el,pos:{x:0,y:0},H:null,held:false,src:null,off:{x:0,y:0},ang:0,av:0,ta:0,sc:1,ts:1,s0:1,sz0:0,seen:0,arms:[]}});
+const PU=[0,1].map(i=>{const el=document.createElement('div');el.className='pp';stage.append(el);return{i,el,pos:{x:0,y:0},H:null,held:false,src:null,off:{x:0,y:0},ang:0,av:0,ta:0,sc:1,ts:1,s0:1,sz0:0,seen:0,flip:false,flipSide:0,flipCandidate:0,flipSince:0,lastFlip:0,arms:[]}});
 const curs=[0,1].map(()=>{const d=document.createElement('div');d.className='cur';d.hidden=true;app.append(d);return d});
 const R=p=>p.el.offsetHeight*p.sc*.6;
 function setChar(s,k){const p=PU[s],i=S[k].i,d=RIG[i],f=document.createElement('div');f.className='fig';f.style.aspectRatio=d.w+'/'+d.h;
@@ -20,34 +20,48 @@ const mk=(src,o)=>{const m=new Image();m.src=src;m.draggable=false;if(o)m.style.
 mk(IMG[i].b);p.arms=d.arms.map((a,j)=>({el:mk(IMG[i].a[j],`${a.px/d.w*100}% ${a.py/d.h*100}%`),s:a.s,f:a.f,a:0,v:0,r:0}));
 p.el.innerHTML='';p.el.append(f);p.el.style.setProperty('--r',d.r)}
 function layout(){const W=app.clientWidth,Hh=app.clientHeight;PU.forEach((p,s)=>{p.pos={x:W*(NP>1?(s?.7:.3):.5),y:Hh*.74};p.held=false;p.src=null;p.ang=p.av=p.ta=0;p.sc=p.ts=1;p.arms.forEach(a=>a.a=a.v=a.r=0)});ptrP=null;PU[1].el.hidden=NP<2}
-function ui(){const c=S[sl[act]];$('#no').textContent='Sila '+c.n;$('#sl').textContent=c.s;$('#wy').textContent=(NP>1?`Wayang ${act+1}: `:'Wayang ')+c.w;$('#ds').textContent=c.v;chips.forEach((b,j)=>b.classList.toggle('on',j==sl[act]))}
+function ui(){const c=S[sl[act]],p=PU[act];$('#no').textContent='Sila '+c.n;$('#sl').textContent=c.s;$('#wy').textContent=(NP>1?`Wayang ${act+1}: `:'Wayang ')+c.w;$('#ds').textContent=c.v;$('#flip').setAttribute('aria-pressed',String(p.flip));chips.forEach((b,j)=>b.classList.toggle('on',j==sl[act]))}
+function relationship(a,b){if(a.w==b.w)return'Pilih dua tokoh berbeda untuk membandingkan kisah mereka.';const key=[a.w,b.w].sort().join('|'),stories={
+'Arjuna|Bima':'Bima mengandalkan kekuatan dan keberanian, sementara Arjuna mengasah ketepatan dan kendali diri. Mereka bersaudara dan saling melengkapi sebagai ksatria Pandawa.',
+'Arjuna|Nakula':'Arjuna adalah kakak Nakula. Keberanian Arjuna dan kesetiaan Nakula menyatukan para Pandawa dalam perjuangan mereka.',
+'Arjuna|Sadewa':'Arjuna adalah kakak Sadewa. Kecakapan bertarung Arjuna berpadu dengan kebijaksanaan Sadewa saat Pandawa menghadapi tantangan.',
+'Arjuna|Yudhistira':'Yudhistira, kakak tertua, memberi teladan dharma; Arjuna membawa kecakapan dan keberanian dalam perjuangan Pandawa.',
+'Bima|Nakula':'Bima melindungi adik-adiknya, termasuk Nakula. Kekuatan Bima dan kesetiaan Nakula menjadi bagian dari kekompakan Pandawa.',
+'Bima|Sadewa':'Bima melindungi adik-adiknya, termasuk Sadewa. Keberanian Bima berpadu dengan kebijaksanaan Sadewa.',
+'Bima|Yudhistira':'Yudhistira adalah kakak tertua dan pemimpin Pandawa; Bima menjadi pelindung yang berani dan teguh.',
+'Nakula|Sadewa':'Nakula dan Sadewa adalah saudara kembar. Mereka dikenal setia, rukun, dan selalu mendampingi Pandawa.',
+'Nakula|Yudhistira':'Yudhistira membimbing adik-adiknya; Nakula, salah satu si kembar, menjaga kesetiaan dan persatuan Pandawa.',
+'Sadewa|Yudhistira':'Yudhistira membimbing adik-adiknya; Sadewa, salah satu si kembar, membawa ketenangan dan kebijaksanaan.'};
+return stories[key]||'Mereka adalah saudara dalam Pandawa Lima yang saling mendukung.'}
 function renderSel(){big.innerHTML='';
 for(let s=0;s<NP;s++){const i=S[sl[s]].i,e=document.createElement('div');e.className='slot'+(s==act?' on':'');e.style.setProperty('--r',RIG[i].r);e.innerHTML=`<em>Wayang ${s+1}</em><img src="${IMG[i].full}" alt="">`;e.onclick=()=>{act=s;renderSel()};big.append(e)}
-const c=S[sl[act]];$('#pn').textContent=c.w;$('#ps').textContent='Sila '+c.n+' · '+c.s;$('#pd').textContent=c.v;
+const c=S[sl[act]],pair=$('#relation'),pairDebug=$('#debugPair');$('#pn').textContent=c.w;$('#ps').textContent='Sila '+c.n+' · '+c.s;$('#pd').textContent=c.v;pair.hidden=NP<2;pairDebug.hidden=NP<2;
+if(NP>1){pair.textContent=relationship(S[sl[0]],S[sl[1]]);pairDebug.textContent=pair.textContent}
 tiles.forEach((b,j)=>{b.classList.toggle('on',j==sl[act]);b.classList.toggle('on2',NP>1&&j==sl[1-act])});
 app.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',+b.dataset.n==NP));ui()}
 tiles.forEach((b,j)=>b.onclick=()=>{sl[act]=j;if(NP>1&&act==0)act=1;renderSel()});
 chips.forEach((b,j)=>b.onclick=()=>{sl[act]=j;setChar(act,j);renderSel()});
 app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{NP=+b.dataset.n;if(act>=NP)act=0;renderSel()});
 $('#cd').onclick=()=>$('#cd').classList.toggle('shut');
-function setMode(m){mode=m;app.classList.toggle('th',m=='th');v.classList.toggle('on',m=='cam'&&camOn);$('#md').textContent=m=='th'?'📷 Mode kamera':'🕯 Mode teater'}
-$('#md').onclick=()=>setMode(mode=='th'?'cam':'th');
+function setMode(m){mode=m;app.classList.toggle('th',m=='th');app.classList.toggle('debug',m=='debug');v.classList.toggle('on',m=='debug'&&camOn);$('#debugInfo').hidden=m!='debug';$('#md').textContent=m=='th'?'🧪 Mode debug':'🎭 Mode panggung'}
+$('#md').onclick=()=>{const next=mode=='th'?'debug':'th';start(next,1,false)};
+$('#flip').onclick=()=>{const p=PU[act];p.flip=!p.flip;ui();if(mode=='debug')updateDebug(HP,performance.now())};
 $('#bk').onclick=()=>{PU.forEach(drop);sel.hidden=false;renderSel()};
-$('#goC').onclick=()=>start('cam',1);$('#goT').onclick=()=>start('th',1);$('#goN').onclick=()=>start('th',0);
-function grab(p,c,size,src,now){p.held=true;p.src=src;p.H=c;p.seen=now;p.off={x:p.pos.x-c.x,y:p.pos.y-c.y};p.s0=p.sc;p.sz0=size||0;act=p.i;ui()}
-function drop(p){p.held=false;p.src=null;if(ptrP===p)ptrP=null;p.arms.forEach(a=>a.r=0)}
-(function tick(){const th=mode=='th',now=performance.now();
+$('#goStage').onclick=()=>start('th',1);$('#goDebug').onclick=()=>start('debug',1);$('#goN').onclick=()=>start('debug',0);
+function grab(p,c,size,src,now,palmSide=0){p.held=true;p.src=src;p.H=c;p.seen=now;p.off={x:p.pos.x-c.x,y:p.pos.y-c.y};p.s0=p.sc;p.sz0=size||0;p.flipSide=Math.abs(palmSide)>.18?Math.sign(palmSide):0;p.flipCandidate=0;p.flipSince=0;p.lastFlip=now-900;act=p.i;ui()}
+function drop(p){p.held=false;p.src=null;p.flipSide=0;p.flipCandidate=0;p.flipSince=0;if(ptrP===p)ptrP=null;p.arms.forEach(a=>a.r=0)}
+(function tick(){const th=mode=='th',now=performance.now(),barY=th?bar.offsetTop:0;
 if(th){fl+=(.8+.2*Math.random()-fl)*.15;lamp.style.opacity=fl}
-PU.slice(0,NP).forEach(p=>{
+PU.forEach(p=>{if(p.i>=NP)return;
 if(p.src=='ptr')p.seen=now;
 if(p.held&&now-p.seen>700)drop(p);
 let vx=0;
-if(p.held){p.off.x*=.88;p.off.y*=.88;vx=clamp((p.H.x+p.off.x-p.pos.x)*.4,-12,12);p.pos.x+=vx;p.pos.y+=(p.H.y+p.off.y-p.pos.y)*.4}
-else if(th)p.pos.y+=(bar.offsetTop+.12*p.el.offsetHeight*p.sc-p.pos.y)*.1;
-p.av+=((p.held?p.ta:0)-p.ang)*.06-vx*.12;p.av*=.86;p.ang+=p.av;p.sc+=(p.ts-p.sc)*.15;
-p.arms.forEach(a=>{a.v+=((p.held?a.s*a.r*80:0)-a.a)*.1+vx*.18;a.v*=.84;a.a+=a.v;a.el.style.transform=`rotate(${a.a}deg)`});
+if(p.held){p.off.x*=.9;p.off.y*=.9;vx=clamp((p.H.x+p.off.x-p.pos.x)*.32,-9,9);p.pos.x+=vx;p.pos.y+=(p.H.y+p.off.y-p.pos.y)*.32}
+else if(th)p.pos.y+=(barY+.12*p.el.offsetHeight*p.sc-p.pos.y)*.1;
+p.av+=((p.held?p.ta:0)-p.ang)*.06-vx*.12;p.av*=.86;p.ang+=p.av;p.sc+=(p.ts-p.sc)*.12;
+p.arms.forEach(a=>{a.v+=((p.held?a.s*a.r*96:0)-a.a)*.1+vx*.14;a.v*=.84;a.a+=a.v;a.el.style.transform=`rotate(${a.a}deg)`});
 if(th)p.el.style.setProperty('--b',(.8+Math.max(0,p.sc-.7)*2.4)+'px');
-p.el.style.transform=`translate(${p.pos.x}px,${p.pos.y}px) rotate(${p.ang}deg) scale(${p.sc}) translate(-50%,-94%)`;
+p.el.style.transform=`translate(${p.pos.x}px,${p.pos.y}px) rotate(${p.ang}deg) scale(${p.sc}) scaleX(${p.flip?-1:1}) translate(-50%,-94%)`;
 p.el.classList.toggle('near',!th&&!p.held&&HP.some(h=>dist(h,p.pos)<R(p)))});
 requestAnimationFrame(tick)})();
 const pxy=e=>{const r=app.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -61,37 +75,53 @@ const map=p=>{const r=app.getBoundingClientRect(),w=v.videoWidth,h=v.videoHeight
 function dwell(p,now){const r=app.getBoundingClientRect(),e=p&&document.elementFromPoint(p.x+r.left,p.y+r.top),b=e&&e.closest('.dw')||null;
 if(b!==dw.el){if(b!==dw.done)dw.done=null;dw.el=b;dw.t=now;dws.forEach(c=>c.style.setProperty('--p',0));return}
 if(b&&b!==dw.done){const k=Math.min((now-dw.t)/1000,1);b.style.setProperty('--p',k);if(k>=1){dw.done=b;b.style.setProperty('--p',0);b.click()}}}
-function hand(l){const P=l.map(map),m={x:0,y:0};[0,5,9,13,17].forEach(i=>{m.x+=P[i].x/5;m.y+=P[i].y/5});
+const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function hand(l,label,confidence){const now=performance.now(),key=label||'hand',old=previousHands[key],smooth=l.map((p,i)=>old&&now-old.at<500?{x:old.points[i].x+(p.x-old.points[i].x)*.62,y:old.points[i].y+(p.y-old.points[i].y)*.62,z:p.z}:p);previousHands[key]={points:smooth,at:now};
+const P=smooth.map(map),m={x:0,y:0};[0,5,9,13,17].forEach(i=>{m.x+=P[i].x/5;m.y+=P[i].y/5});
 const size=dist(P[0],P[9]),dd=i=>dist(P[i],m)/size,ex=i=>clamp((dd(i)-.9)/.8,0,1);
 return{c:m,tip:P[8],size,f:(dd(8)+dd(12)+dd(16)+dd(20))/4,pn:dist(P[4],P[8])/size,
 point:dd(8)>1.5&&dd(12)<1.2&&dd(16)<1.2&&dd(20)<1.2,
-roll:clamp((Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)*180/Math.PI+90+540)%360-180,-75,75),e0:ex(12),e1:(ex(16)+ex(20))/2}}
-function run(hs){const now=performance.now(),used=new Set(),ps=PU.slice(0,NP);HP=hs.map(h=>h.c);
-ps.forEach(p=>{if(!(p.held&&p.src=='hand'))return;
+roll:clamp((Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)*180/Math.PI+90+540)%360-180,-75,75),e0:ex(12),e1:(ex(16)+ex(20))/2,palmSide:(P[4].x-P[17].x)/Math.max(dist(P[5],P[17]),1),landmarks:smooth,confidence:confidence===undefined?1:confidence}}
+function drawWireframe(hs){const canvas=$('#wire'),preview=$('#debugPreview'),ratio=Math.min(window.devicePixelRatio||1,2),w=preview.clientWidth,h=preview.clientHeight;if(!w||!h)return;
+if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);if(mode!='debug')return;
+hs.forEach(hand=>{const pts=hand.landmarks.map(p=>({x:(1-p.x)*w,y:p.y*h})),color=hand.confidence>=.72?'#5eead4':'#facc15';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+BONES.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(pts[a].x,pts[a].y);ctx.lineTo(pts[b].x,pts[b].y);ctx.stroke()});
+pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,i==4||i==8||i==12||i==16||i==20?3.5:2,0,Math.PI*2);ctx.fill()})})}
+function updateDebug(hs,now){if(lastResult){const instant=1000/(now-lastResult);fps=fps?fps*.82+instant*.18:instant}lastResult=now;
+const held=PU.slice(0,NP).find(p=>p.held),p=held||PU[act],c=S[sl[p.i]],confidence=hs.length?Math.max(...hs.map(h=>h.confidence)):0;
+$('#debugStats').textContent=`Tangan: ${hs.length}/2 · ${Math.round(fps)} FPS · keyakinan: ${Math.round(confidence*100)}%`;
+$('#debugHeld').textContent=`${held?'Dipegang':'Dipilih'}: ${c.w} · skala ${p.sc.toFixed(2)}× · ${p.arms.length} lengan artikulasi · balik ${p.flip?'aktif':'mati'}`}
+function run(hs){const now=performance.now(),used=new Set();hs=hs.filter(h=>h.confidence>=.45);HP=hs.map(h=>h.c);drawWireframe(hs);updateDebug(hs,now);
+PU.forEach(p=>{if(p.i>=NP||!(p.held&&p.src=='hand'))return;
 let b=-1,bd=app.clientWidth*.5;hs.forEach((h,j)=>{if(!used.has(j)){const d=dist(h.c,p.H);if(d<bd){bd=d;b=j}}});
-if(b<0)return;used.add(b);const h=hs[b];
-if(h.point||!(h.pn<.6||h.f<1.45)){drop(p);return}
-p.seen=now;p.H=h.c;p.ta=h.roll;if(h.size&&p.sz0)p.ts=clamp(p.s0*h.size/p.sz0,.6,1.9);
-const pinch=h.pn<.6;p.arms.forEach(a=>a.r=pinch?(a.f?h.e1:h.e0):0)});
-hs.forEach((h,j)=>{if(used.has(j)||h.point||!(h.f<1.1||h.pn<.35))return;
-let b=null,bd=1e9;ps.forEach(p=>{if(p.held)return;const d=dist(h.c,p.pos);if(d<R(p)&&d<bd){bd=d;b=p}});
-if(b){used.add(j);grab(b,h.c,h.size,'hand',now)}});
-curs.forEach((c,j)=>{const h=hs[j];c.hidden=!h;if(h){const q=h.point?h.tip:h.c;c.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%)`;c.classList.toggle('g',used.has(j)||(!h.point&&(h.f<1.1||h.pn<.35)))}});
+if(b<0)return;used.add(b);const h=hs[b],pinchLimit=p.held ? .76 : .42,fistLimit=p.held ? 1.38 : 1.05;
+if(h.point||!(h.pn<pinchLimit||h.f<fistLimit)){drop(p);return}
+p.seen=now;p.H=h.c;p.ta=h.roll;if(h.size&&p.sz0){const target=clamp(p.s0*h.size/p.sz0,.86,1.16);if(Math.abs(target-p.ts)>.012)p.ts+=(target-p.ts)*.22}
+const side=Math.abs(h.palmSide)>.18?Math.sign(h.palmSide):0;
+if(side&&p.flipSide&&side!==p.flipSide){if(p.flipCandidate!==side){p.flipCandidate=side;p.flipSince=now}else if(now-p.flipSince>=450&&now-p.lastFlip>=900){p.flip=!p.flip;p.flipSide=side;p.flipCandidate=0;p.flipSince=0;p.lastFlip=now;if(act===p.i)ui()}}
+else{p.flipCandidate=0;p.flipSince=0}
+const pinch=h.pn<pinchLimit;p.arms.forEach(a=>{const finger=a.f?h.e1:h.e0;a.r=pinch?finger:(h.f<fistLimit ? .3 : 0)})});
+hs.forEach((h,j)=>{if(used.has(j)||h.point||!(h.f<1.05||h.pn<.42))return;
+let b=null,bd=1e9;PU.forEach(p=>{if(p.i>=NP||p.held)return;const d=dist(h.c,p.pos);if(d<R(p)&&d<bd){bd=d;b=p}});
+if(b){used.add(j);grab(b,h.c,h.size,'hand',now,h.palmSide)}});
+curs.forEach((c,j)=>{const h=hs[j];c.hidden=!h;if(h){const q=h.point?h.tip:h.c;c.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%)`;c.classList.toggle('g',used.has(j)||(!h.point&&(h.f<1.05||h.pn<.42)))}});
 const ph=hs.find(h=>h.point);dwell(ph?ph.tip:null,now)}
-const cv=document.createElement('canvas');cv.width=64;cv.height=48;const cx=cv.getContext('2d',{willReadFrequently:true});let pg=null;
-function motion(){cx.drawImage(v,0,0,64,48);const d=cx.getImageData(0,0,64,48).data,g=new Uint16Array(3072);let n=0,sx=0,sy=0;
-for(let i=0;i<3072;i++){g[i]=d[i*4]+d[i*4+1]+d[i*4+2];if(pg&&Math.abs(g[i]-pg[i])>110){n++;sx+=i%64;sy+=(i/64)|0}}
-pg=g;if(n>30){const c=map({x:sx/n/64,y:sy/n/48});run([{c,tip:c,size:0,f:2,pn:.1,point:false,roll:0,e0:0,e1:0}])}else run([])}
-async function start(m,useCam){sel.hidden=true;setMode(m);PU.forEach((p,s)=>setChar(s,sl[s]));layout();ui();
-if(!useCam){st.textContent='Tekan wayang lalu seret dengan jari atau mouse. Putar roda mouse untuk mengangkat lengan.';return}
+const cv=document.createElement('canvas');cv.width=64;cv.height=48;const cx=cv.getContext('2d',{willReadFrequently:true});let previousGray=new Uint16Array(3072),currentGray=new Uint16Array(3072),hasPreviousFrame=false;
+function motion(){cx.drawImage(v,0,0,64,48);const d=cx.getImageData(0,0,64,48).data;let n=0,sx=0,sy=0;
+for(let i=0;i<3072;i++){const value=d[i*4]+d[i*4+1]+d[i*4+2];currentGray[i]=value;if(hasPreviousFrame&&Math.abs(value-previousGray[i])>110){n++;sx+=i%64;sy+=(i/64)|0}}
+const tmp=previousGray;previousGray=currentGray;currentGray=tmp;hasPreviousFrame=true;
+if(n>30){const c=map({x:sx/n/64,y:sy/n/48});run([{c,tip:c,size:0,f:2,pn:.1,point:false,roll:0,e0:0,e1:0,palmSide:0,confidence:1}])}else run([])}
+async function start(m,useCam,reset=true){sel.hidden=true;setMode(m);if(reset){PU.forEach((p,s)=>setChar(s,sl[s]));layout();ui()}
+if(!useCam){st.textContent='Kamera mati. Seret wayang dengan sentuhan atau mouse; roda mouse menggerakkan lengan.';run([]);return}
 if(running)return;running=true;st.textContent='Meminta izin kamera…';
 try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});await v.play();camOn=true;setMode(mode)}
-catch(e){running=false;st.textContent='Kamera tidak bisa dipakai. Tekan wayang lalu seret dengan jari atau mouse.';return}
+catch(e){running=false;camOn=false;st.textContent=e&&e.name=='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di browser lalu coba lagi.':'Kamera tidak bisa dimulai; periksa perangkat, izin browser, dan HTTPS/localhost.';return}
 st.textContent='Memuat AI pelacak tangan…';
 try{const h=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});
-h.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});h.onResults(r=>run((r.multiHandLandmarks||[]).map(hand)));
+h.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.68,minTrackingConfidence:.62});h.onResults(r=>{const landmarks=r.multiHandLandmarks||[],meta=r.multiHandedness||[];run(landmarks.map((points,i)=>{const info=meta[i];return hand(points,(info&&info.label)||'hand'+i,info&&info.score)}))});
 await Promise.race([h.initialize(),new Promise((_,j)=>setTimeout(j,15000))]);ai=h;
-st.textContent='AI aktif. Genggam atau cubit untuk memegang wayang, buka jari lain untuk mengangkat lengannya.'}
-catch(e){st.textContent='Mode sederhana: lambaikan tangan di atas wayang. Model AI tidak termuat.'}
-(async function loop(){try{ai?await ai.send({image:v}):motion()}catch(e){ai=null}requestAnimationFrame(loop)})()}
-setMode('cam');renderSel();
+st.textContent='AI aktif. Genggam atau cubit untuk memegang wayang; rentangkan jari tengah atau manis untuk menggerakkan lengan.'}
+catch(e){console.error('Gagal memuat model MediaPipe Hands.',e);st.textContent='Model pelacak tidak termuat; gerakan manual tetap tersedia.'}
+(async function loop(){try{ai?await ai.send({image:v}):motion()}catch(e){console.error('Pelacakan tangan terhenti.',e);ai=null;st.textContent='Pelacakan terhenti; kembali ke pilihan wayang untuk mencoba lagi.'}requestAnimationFrame(loop)})()}
+setMode('th');renderSel();
