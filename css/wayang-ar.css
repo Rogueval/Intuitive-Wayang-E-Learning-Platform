@@ -3,18 +3,568 @@
 }
 
 .wayang-ar-app {
+  --bg: #3a1d12;
+  --bg2: #1b0f0a;
+  --fg: #fbefd6;
+  --panel: rgba(27, 15, 10, 0.88);
+  position: relative;
+  isolation: isolate;
   display: block;
-  width: min(100% - 48px, 1280px);
-  height: max(580px, min(78vh, 900px));
-  margin: 0 auto;
+  width: min(calc(100% - 48px), 1280px);
+  height: min(78vh, 900px);
+  min-height: 580px;
+  margin: 0 auto 32px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #1b0f0a;
+  background: var(--bg2);
+  color: var(--fg);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.45;
 }
 
-@media (max-width: 600px) {
+.wayang-ar-app button {
+  color: var(--fg);
+  font: inherit;
+}
+
+.wayang-ar-app [hidden] {
+  display: none !important;
+}
+
+.wayang-ar-app h2,
+.wayang-ar-app .nm,
+.wayang-ar-app .tile i,
+.wayang-ar-app .chip b {
+  font-family: Almendra, Georgia, serif;
+  font-weight: 700;
+}
+
+.wayang-ar-app #stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 25%, var(--bg), var(--bg2) 75%);
+}
+
+.wayang-ar-app #stage::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--gold) 1.5px, transparent 2px) 0 0 / 28px 28px;
+  content: "";
+  opacity: 0.16;
+}
+
+.wayang-ar-app video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.wayang-ar-app video.on {
+  opacity: 1;
+}
+
+.wayang-ar-app #lamp {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: radial-gradient(circle at 50% 30%, #fff, rgba(255, 255, 255, 0.5) 38%, transparent 72%);
+}
+
+.wayang-ar-app .pp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: 46%;
+  box-sizing: border-box;
+  padding-bottom: 8.3%;
+  align-items: flex-end;
+  transform-origin: 0 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(224, 172, 76, 0.6));
+}
+
+.wayang-ar-app .pp.near {
+  filter: drop-shadow(0 0 22px #fff);
+}
+
+.wayang-ar-app .pp::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 5px;
+  height: 9.5%;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: linear-gradient(#a98550, #5a3d1d);
+  content: "";
+}
+
+.wayang-ar-app .fig {
+  position: relative;
+  height: calc(var(--r, 1) * 100%);
+}
+
+.wayang-ar-app .fig img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.wayang-ar-app .cur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.wayang-ar-app .cur.g {
+  background: rgba(224, 172, 76, 0.55);
+}
+
+.wayang-ar-app.th #stage {
+  background: radial-gradient(ellipse at 50% 38%, #fff, #e6e6e6 42%, #8f8f8f 100%);
+  box-shadow: inset 0 0 0 8px #000, inset 0 0 110px rgba(0, 0, 0, 0.55);
+}
+
+.wayang-ar-app.th #stage::before {
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+  opacity: 1;
+}
+
+.wayang-ar-app.th #lamp {
+  display: block;
+}
+
+.wayang-ar-app.th video {
+  opacity: 0 !important;
+}
+
+.wayang-ar-app.th .pp,
+.wayang-ar-app.th .pp.near {
+  filter: none;
+}
+
+.wayang-ar-app.th .fig {
+  filter: brightness(0) blur(var(--b, 1px));
+  opacity: 0.95;
+}
+
+.wayang-ar-app.th .pp::after {
+  background: #000;
+}
+
+.wayang-ar-app.th .cur {
+  border-color: #000;
+}
+
+.wayang-ar-app.th .cur.g {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.wayang-ar-app.th .top,
+.wayang-ar-app.th .bar {
+  filter: grayscale(1);
+}
+
+.wayang-ar-app.th .bar {
+  background: #000;
+}
+
+.wayang-ar-app .top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.wayang-ar-app .top > * {
+  pointer-events: auto;
+}
+
+.wayang-ar-app .card {
+  display: block;
+  flex: 1;
+  max-width: 520px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--fg);
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.wayang-ar-app .card h1 {
+  margin: 0;
+  font: 700 17px/1.2 Almendra, Georgia, serif;
+}
+
+.wayang-ar-app .card p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.wayang-ar-app .card small {
+  display: block;
+  margin-top: 6px;
+  opacity: 0.78;
+  font-size: 12px;
+}
+
+.wayang-ar-app .card.shut #ds {
+  display: none;
+}
+
+.wayang-ar-app .ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wayang-ar-app .btn {
+  padding: 9px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.wayang-ar-app .dw {
+  position: relative;
+}
+
+.wayang-ar-app .dw::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to top, rgba(224, 172, 76, 0.6) calc(var(--p, 0) * 100%), transparent 0);
+  content: "";
+  pointer-events: none;
+}
+
+.wayang-ar-app .bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+
+.wayang-ar-app .chip {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--bg2);
+  cursor: pointer;
+}
+
+.wayang-ar-app .chip img,
+.wayang-ar-app .tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 4%;
+}
+
+.wayang-ar-app .chip b,
+.wayang-ar-app .tile i {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  color: var(--gold2);
+  font-size: 15px;
+  font-style: normal;
+  text-shadow: 0 1px 3px #000;
+}
+
+.wayang-ar-app .chip small,
+.wayang-ar-app .tile span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2px 0;
+  background: rgba(27, 15, 10, 0.82);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.wayang-ar-app .chip.on {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.wayang-ar-app #sel {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  overflow: auto;
+  background: radial-gradient(circle at 50% 30%, var(--bg), var(--bg2) 80%);
+}
+
+.wayang-ar-app #big {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 170px;
+  gap: 8px;
+  background: radial-gradient(ellipse at 50% 82%, rgba(224, 172, 76, 0.32), transparent 65%);
+}
+
+.wayang-ar-app .slot {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wayang-ar-app .slot em {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  padding: 2px 10px;
+  transform: translateX(-50%);
+  border: 1px solid var(--gold);
+  border-radius: 99px;
+  background: var(--panel);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.wayang-ar-app .slot.on em {
+  background: var(--gold);
+  color: #101010;
+}
+
+.wayang-ar-app .slot img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  max-width: 100%;
+  height: calc(var(--r, 1) * 90%);
+  margin: 0 auto;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  object-fit: contain;
+  animation: wayang-ar-pop 0.35s ease-out, wayang-ar-sway 5s ease-in-out 0.35s infinite alternate;
+}
+
+@keyframes wayang-ar-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+
+@keyframes wayang-ar-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+
+.wayang-ar-app #side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wayang-ar-app #sel h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.wayang-ar-app .sub,
+.wayang-ar-app .how {
+  margin: 2px 0 0;
+  opacity: 0.8;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.wayang-ar-app .sub {
+  text-align: left;
+  font-style: normal;
+}
+
+.wayang-ar-app .seg {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.wayang-ar-app .seg button {
+  flex: 1;
+  padding: 7px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.wayang-ar-app .seg .on {
+  background: var(--gold);
+  color: #101010;
+}
+
+.wayang-ar-app #plate .nm {
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.wayang-ar-app #plate .sl {
+  color: var(--gold2);
+  font-size: 14px;
+}
+
+.wayang-ar-app #plate p {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.wayang-ar-app #grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.wayang-ar-app .tile {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(224, 172, 76, 0.5);
+  border-radius: 10px;
+  background: var(--bg2);
+  cursor: pointer;
+  aspect-ratio: 3 / 4;
+  transition: transform 0.15s;
+}
+
+.wayang-ar-app .tile.on {
+  outline: 3px solid var(--gold);
+  transform: translateY(-5px);
+}
+
+.wayang-ar-app .tile.on2 {
+  outline: 2px dashed var(--gold);
+  outline-offset: -3px;
+}
+
+.wayang-ar-app .go {
+  display: flex;
+  gap: 8px;
+}
+
+.wayang-ar-app .go button {
+  flex: 1;
+  padding: 13px 6px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: #2a1810;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.wayang-ar-app .lnk {
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+@media (min-aspect-ratio: 5 / 4) {
+  .wayang-ar-app #sel {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .wayang-ar-app #big,
+  .wayang-ar-app #side {
+    flex: 1;
+  }
+
+  .wayang-ar-app #side {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 700px) {
   .wayang-ar-app {
     width: calc(100% - 24px);
-    height: max(580px, 78vh);
+    height: 72vh;
+    min-height: 580px;
+  }
+
+  .wayang-ar-app #sel {
+    padding: 10px;
+  }
+
+  .wayang-ar-app #grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .wayang-ar-app .chip {
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wayang-ar-app .slot img {
+    animation: none;
   }
 }
