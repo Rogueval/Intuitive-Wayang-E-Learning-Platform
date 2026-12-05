@@ -276,10 +276,7 @@ h1 em {
   width: 100%;
   max-width: 460px;
   max-height: 460px;
-  object-fit: cover;
   justify-self: end;
-  border-radius: 16px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 .aw {
   position: absolute;
