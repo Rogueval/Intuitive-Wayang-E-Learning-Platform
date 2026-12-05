@@ -16,7 +16,7 @@
   <div class="in">
     <a class="brand" href="index.html"><svg style="width:38px;height:38px"><use href="#garuda"/></svg><span><b style="font-size:17px">Pancasila Jaya</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>
     <nav aria-label="Menu footer">
-      <a href="index.html">Beranda</a><a href="tentang.html">Tentang</a><a href="galeri.html">Galeri</a><a href="artikel.html">Artikel</a><a href="kontak.html">Kontak</a>
+      <a href="index.html">Beranda</a>
     </nav>
     <div class="soc">
       <a href="kontak.html" aria-label="YouTube"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg></a>
@@ -52,11 +52,10 @@
     '<a class="brand" href="index.html"><svg><use href="#garuda"/></svg><span><b>Pancasila Jaya</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
-    link("beranda") + link("tentang") +
+    link("beranda") +
     '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
     '<div class="menu">' + link("wayang") + link("wayang-ar") + "</div></div>" +
-    link("galeri") + link("artikel") + link("kontak") +
     '<form id="sf"><input id="q" type="search" placeholder="Cari di sini…" aria-label="Cari halaman"></form>' +
     "</nav></div></header>";
 
