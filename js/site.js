@@ -18,12 +18,6 @@
     <nav aria-label="Menu footer">
       <a href="index.html">Beranda</a>
     </nav>
-    <div class="soc">
-      <a href="kontak.html" aria-label="YouTube"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg></a>
-      <a href="kontak.html" aria-label="Instagram"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><rect x="9" y="9" width="14" height="14" rx="4"/><circle cx="16" cy="16" r="3.5"/></svg></a>
-      <a href="kontak.html" aria-label="Facebook"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M17.5 26V17h3l.5-3.5h-3.5v-2c0-1 .4-1.7 1.8-1.7H21V6.7c-.4 0-1.4-.2-2.7-.2-2.7 0-4.3 1.6-4.3 4.4v2.6h-3V17h3v9z" fill="#1b0f0a"/></svg></a>
-      <a href="kontak.html" aria-label="Situs web"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6" ry="14"/><path d="M2 16h28"/></svg></a>
-    </div>
     <em>Pancasila, Budaya Kita, Masa Depan Kita</em>
   </div>
 </footer>`;
