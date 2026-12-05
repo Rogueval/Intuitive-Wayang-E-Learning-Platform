@@ -1,3 +1,20 @@
-/* Gaya khusus halaman Wayang AR (wayang-ar.html).
-   Hanya diedit oleh pengerja bagian Wayang AR.
-   Variabel warna dari style.css: var(--dark) var(--gold) var(--gold2) var(--cream) */
+.wayang-ar-main {
+  padding-bottom: 32px;
+}
+
+.wayang-ar-app {
+  display: block;
+  width: min(100% - 48px, 1280px);
+  height: max(580px, min(78vh, 900px));
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #1b0f0a;
+}
+
+@media (max-width: 600px) {
+  .wayang-ar-app {
+    width: calc(100% - 24px);
+    height: max(580px, 78vh);
+  }
+}
