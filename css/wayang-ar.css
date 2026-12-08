@@ -478,28 +478,148 @@
 
 .wayang-ar-app #custom-wayang-tools {
   display: grid;
-  gap: 7px;
-  padding: 10px 12px;
-  border: 1px solid rgba(224, 172, 76, .45);
-  border-radius: 10px;
-  background: rgba(27, 15, 10, .72);
+  gap: 9px;
+  padding: 13px;
+  border: 1px solid rgba(224, 172, 76, .48);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(55, 34, 22, .96), rgba(27, 15, 10, .96));
+  box-shadow: inset 0 1px rgba(255,255,255,.04);
 }
 
-.wayang-ar-app #custom-wayang-tools > label {
-  display: grid;
-  gap: 2px;
+.wayang-ar-app .custom-wayang-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.wayang-ar-app .custom-wayang-heading h3 {
+  margin: 0;
   color: var(--gold2);
   font-size: 14px;
   font-weight: 700;
 }
 
-.wayang-ar-app #custom-wayang-tools > label span,
+.wayang-ar-app .custom-wayang-heading p {
+  margin: 2px 0 0;
+  color: var(--fg);
+  font-size: 11px;
+  opacity: .75;
+}
+
+.wayang-ar-app #custom-wayang-tools > p,
 .wayang-ar-app #custom-wayang-status {
   margin: 0;
   color: var(--fg);
   font-size: 11px;
   font-weight: 400;
   opacity: .8;
+}
+
+.wayang-ar-app #custom-wayang-status {
+  min-height: 16px;
+  line-height: 1.4;
+}
+
+.wayang-ar-app .custom-file-label {
+  position: relative;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
+  padding: 7px 11px;
+  border: 1px dashed rgba(243, 208, 138, .62);
+  border-radius: 9px;
+  background: rgba(15, 9, 6, .48);
+  color: var(--cream);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.wayang-ar-app .custom-file-label:hover {
+  border-style: solid;
+  background: rgba(224, 172, 76, .1);
+}
+
+.wayang-ar-app .custom-file-icon {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #20140c;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.wayang-ar-app #custom-wayang-file {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wayang-ar-app .custom-process-button,
+.wayang-ar-app .custom-use-button {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  width: 100%;
+  min-height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: rgba(224, 172, 76, .12);
+  color: var(--gold2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wayang-ar-app .custom-process-button:not(:disabled):hover {
+  background: rgba(224, 172, 76, .22);
+}
+
+.wayang-ar-app .custom-process-button:disabled {
+  border-color: rgba(224, 172, 76, .24);
+  color: rgba(251, 239, 214, .42);
+  cursor: not-allowed;
+}
+
+.wayang-ar-app .custom-use-button {
+  border: 0;
+  background: linear-gradient(#f2cf7d, #d09a3e);
+  color: #20140c;
+  box-shadow: 0 4px 12px rgba(0,0,0,.24);
+}
+
+.wayang-ar-app .custom-use-button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.wayang-ar-app .background-settings {
+  padding: 8px 10px;
+  border: 1px solid rgba(224, 172, 76, .2);
+  border-radius: 8px;
+  background: rgba(15, 9, 6, .28);
+}
+
+.wayang-ar-app .background-settings summary {
+  color: var(--gold2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.wayang-ar-app .background-settings[open] {
+  display: grid;
+  gap: 8px;
 }
 
 .wayang-ar-app .background-remove-toggle,
@@ -540,7 +660,8 @@
 
 .wayang-ar-app #custom-wayang-preview {
   width: 100%;
-  max-height: 150px;
+  height: 142px;
+  max-height: 142px;
   object-fit: contain;
   border: 1px solid rgba(224, 172, 76, .35);
   border-radius: 8px;
@@ -555,14 +676,6 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-}
-
-.wayang-ar-app #custom-wayang-file {
-  min-width: 0;
-  max-width: 100%;
-  color: var(--fg);
-  font: inherit;
-  font-size: 12px;
 }
 
 .wayang-ar-app #remove-custom-wayang {
@@ -674,6 +787,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .wayang-ar-app #sel h2 {
@@ -733,7 +847,7 @@
 
 .wayang-ar-app #grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -787,15 +901,19 @@
   .wayang-ar-app #sel {
     flex-direction: row;
     align-items: stretch;
+    overflow: hidden;
   }
 
-  .wayang-ar-app #big,
-  .wayang-ar-app #side {
-    flex: 1;
+  .wayang-ar-app #big {
+    flex: 1 1 58%;
+    min-width: 0;
   }
 
   .wayang-ar-app #side {
-    justify-content: center;
+    flex: 0 1 42%;
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: 3px 4px 8px 0;
   }
 }
 
@@ -811,8 +929,11 @@
   }
 
   .wayang-ar-app #grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+
+  .wayang-ar-app #custom-wayang-tools { padding: 10px; }
+  .wayang-ar-app #custom-wayang-preview { height: 110px; max-height: 110px; }
 
   .wayang-ar-app .chip {
     height: 58px;

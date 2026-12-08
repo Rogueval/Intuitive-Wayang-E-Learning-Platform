@@ -68,22 +68,32 @@
             </div>
             <div id="grid"></div>
             <section id="custom-wayang-tools" aria-label="Wayang kustom">
-              <label for="custom-wayang-file">Wayang kustom
-                <span>PNG transparan disarankan · PNG, WebP, atau JPEG · maks. 5 MB · tersimpan di perangkat ini</span>
-              </label>
-              <div class="custom-wayang-actions">
-                <input id="custom-wayang-file" type="file" accept="image/png,image/webp,image/jpeg,.png,.webp,.jpg,.jpeg">
-                <button id="remove-custom-wayang" type="button" hidden>Hapus kustom</button>
+              <div class="custom-wayang-heading">
+                <div>
+                  <h3>Wayang kustom</h3>
+                  <p>PNG transparan terbaik · PNG, WebP, JPEG · maks. 5 MB</p>
+                </div>
+                <button id="remove-custom-wayang" type="button" hidden>Hapus</button>
               </div>
-              <label class="background-remove-toggle">
-                <input id="remove-background" type="checkbox" checked>
-                Hapus latar polos otomatis
+              <button id="use-custom-wayang" class="custom-use-button" type="button" hidden>Gunakan wayang ini di panggung</button>
+              <label class="custom-file-label" for="custom-wayang-file">
+                <span class="custom-file-icon" aria-hidden="true">↑</span>
+                <span id="custom-file-name">Pilih gambar wayang</span>
+                <input id="custom-wayang-file" type="file" accept="image/png,image/webp,image/jpeg,.png,.webp,.jpg,.jpeg">
               </label>
-              <label class="background-tolerance-label" for="background-tolerance">
-                Toleransi warna <output id="background-tolerance-value">48</output>
-                <input id="background-tolerance" type="range" min="20" max="120" value="48">
-              </label>
-              <p class="background-remove-note">Paling baik untuk latar polos. Area warna serupa yang tertutup di dalam wayang tetap dipertahankan.</p>
+              <button id="process-custom-wayang" class="custom-process-button" type="button" disabled>Proses gambar</button>
+              <details class="background-settings">
+                <summary>Pengaturan latar</summary>
+                <label class="background-remove-toggle">
+                  <input id="remove-background" type="checkbox" checked>
+                  Hapus latar polos otomatis
+                </label>
+                <label class="background-tolerance-label" for="background-tolerance">
+                  Toleransi <output id="background-tolerance-value">48</output>
+                  <input id="background-tolerance" type="range" min="20" max="120" value="48">
+                </label>
+                <p class="background-remove-note">Untuk latar polos. Area serupa yang tertutup di dalam tokoh tetap dipertahankan.</p>
+              </details>
               <img id="custom-wayang-preview" alt="Pratinjau wayang setelah latar diproses" hidden>
               <p id="custom-wayang-status" role="status" aria-live="polite">Unggah satu gambar untuk menambahkannya sebagai slot kustom.</p>
             </section>
