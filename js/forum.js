@@ -48,7 +48,7 @@
   async function loadPosts() {
     const { data, error } = await supabase
       .from("posts")
-      .select("id,title,topic,content,created_at,user_id,profiles(full_name,avatar_url)")
+      .select("id,title,topic,content,created_at,user_id,profiles(full_name,avatar_url,is_verified,debug_access)")
       .order("created_at", { ascending: document.getElementById("forum-sort")?.value !== "oldest" });
 
     if (error) throw error;
@@ -86,7 +86,7 @@
           <p>${escapeHtml(post.content).replace(/\n/g, "<br>")}</p>
           <div class="forum-post-actions">
             <button type="button" class="forum-open-post" data-post-id="${post.id}">Lihat diskusi</button>
-            <span>oleh <strong>${escapeHtml(name)}</strong></span>
+            <span>oleh <strong>${escapeHtml(name)}</strong>${profileBadges(profile)}</span>
           </div>
         </div>
       </article>`;
@@ -158,7 +158,7 @@
 
     const { data: comments, error } = await supabase
       .from("comments")
-      .select("id,post_id,user_id,parent_id,content,created_at,profiles(full_name,avatar_url)")
+      .select("id,post_id,user_id,parent_id,content,created_at,profiles(full_name,avatar_url,is_verified,debug_access)")
       .eq("post_id", postId)
       .order("created_at", { ascending: true });
 
@@ -173,7 +173,7 @@
       <article class="forum-detail">
         <span class="forum-detail-topic">${escapeHtml(post.topic)}</span>
         <h1>${escapeHtml(post.title)}</h1>
-        <p class="forum-detail-author">oleh ${escapeHtml(profile.full_name || "Pengguna")} · ${formatDate(post.created_at)}</p>
+        <p class="forum-detail-author">oleh ${escapeHtml(profile.full_name || "Pengguna")}${profileBadges(profile)} · ${formatDate(post.created_at)}</p>
         <div class="forum-detail-content">${escapeHtml(post.content).replace(/\n/g, "<br>")}</div>
       </article>
       <section class="forum-comments">
@@ -208,7 +208,7 @@
       const children = comments.filter((item) => item.parent_id === comment.id).map((child) => renderNode(child, depth + 1)).join("");
       return `<div class="forum-comment" style="margin-left:${Math.min(depth, 3) * 24}px">
         <div class="forum-comment-avatar">${avatar}</div>
-        <div class="forum-comment-body"><p class="forum-comment-meta"><strong>${escapeHtml(name)}</strong> · ${formatDate(comment.created_at)}</p><p>${escapeHtml(comment.content).replace(/\n/g, "<br>")}</p>${session ? `<button type="button" class="forum-reply-button" data-comment-id="${comment.id}">Balas</button>` : ""}</div>
+        <div class="forum-comment-body"><p class="forum-comment-meta"><strong>${escapeHtml(name)}</strong>${profileBadges(profile)} · ${formatDate(comment.created_at)}</p><p>${escapeHtml(comment.content).replace(/\n/g, "<br>")}</p>${session ? `<button type="button" class="forum-reply-button" data-comment-id="${comment.id}">Balas</button>` : ""}</div>
         ${children}
       </div>`;
     }
@@ -252,61 +252,11 @@
     detailDialog.showModal();
   }
 
-  function renderComments(comments) {
-    if (!comments.length) return `<p class="forum-empty-comment">Belum ada tanggapan.</p>`;
-
-    function renderNode(comment, depth) {
-      const profile = comment.profiles || {};
-      const name = profile.full_name || "Pengguna";
-      const avatar = profile.avatar_url
-        ? `<img src="${escapeHtml(profile.avatar_url)}" alt="">`
-        : `<span>${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
-
-      const children = comments.filter((item) => item.parent_id === comment.id).map((child) => renderNode(child, depth + 1)).join("");
-      return `<div class="forum-comment" style="margin-left:${Math.min(depth, 3) * 24}px">
-        <div class="forum-comment-avatar">${avatar}</div>
-        <div class="forum-comment-body"><p class="forum-comment-meta"><strong>${escapeHtml(name)}</strong> · ${formatDate(comment.created_at)}</p><p>${escapeHtml(comment.content).replace(/\n/g, "<br>")}</p>${session ? `<button type="button" class="forum-reply-button" data-comment-id="${comment.id}">Balas</button>` : ""}</div>
-        ${children}
-      </div>`;
-    }
-
-    return comments.filter((comment) => !comment.parent_id).map((comment) => renderNode(comment, 0)).join("");
-  }
-
-  function showReplyForm(button, postId) {
-    const existing = document.querySelector(".forum-inline-reply");
-    if (existing) existing.remove();
-
-    const form = document.createElement("form");
-    form.className = "forum-inline-reply";
-    form.innerHTML = `<textarea required rows="2" maxlength="2000" placeholder="Tulis balasan…"></textarea><button class="forum-primary" type="submit">Balas</button>`;
-    button.insertAdjacentElement("afterend", form);
-    form.addEventListener("submit", (event) => addComment(event, postId, Number(button.dataset.commentId)));
-  }
-
-  async function addComment(event, postId, parentId) {
-    event.preventDefault();
-    if (!session) return;
-
-    const textarea = event.currentTarget.querySelector("textarea");
-    const content = textarea.value.trim();
-    if (!content) return;
-
-    const { error } = await supabase.from("comments").insert({
-      post_id: postId,
-      user_id: session.user.id,
-      parent_id: parentId,
-      content
-    });
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    const detailDialog = document.getElementById("post-detail-dialog");
-    if (detailDialog.open) detailDialog.close();
-    detailDialog.showModal();
+  function profileBadges(profile) {
+    let badges = "";
+    if (profile?.is_verified) badges += '<span class="verified-badge forum-badge" title="Akun terverifikasi">✓</span>';
+    if (profile?.debug_access) badges += '<span class="debug-badge forum-badge" title="Akses debug">⚙</span>';
+    return badges;
   }
 
   initialize();

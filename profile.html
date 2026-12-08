@@ -36,6 +36,22 @@
             <p id="profile-message" class="forum-message"></p>
             <button id="profile-save" class="forum-primary" type="submit">Simpan perubahan</button>
           </form>
+
+          <section id="developer-panel" class="developer-panel" hidden>
+            <h2>Developer Control</h2>
+            <p>Berikan badge terverifikasi atau akses debug kepada anggota.</p>
+            <form id="role-form">
+              <label>Nama pengguna
+                <input id="role-name" type="text" required placeholder="Masukkan nama lengkap">
+              </label>
+              <div class="role-options">
+                <label><input id="role-verified" type="checkbox"> Badge terverifikasi</label>
+                <label><input id="role-debug" type="checkbox"> Akses debug</label>
+              </div>
+              <p id="role-message" class="forum-message"></p>
+              <button class="forum-primary" type="submit">Simpan akses</button>
+            </form>
+          </section>
         </section>
 
         <section class="profile-posts">

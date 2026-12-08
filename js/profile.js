@@ -51,7 +51,7 @@
   async function loadProfile() {
     const { data, error } = await supabase
       .from("profiles")
-      .select("full_name,avatar_url")
+      .select("full_name,avatar_url,is_verified,debug_access")
       .eq("id", session.user.id)
       .maybeSingle();
 
@@ -61,6 +61,20 @@
     document.getElementById("profile-name").textContent = name;
     document.getElementById("profile-name-input").value = name;
     document.getElementById("profile-email").textContent = session.user.email || "Email tidak tersedia";
+
+    const heading = document.querySelector(".profile-heading");
+    heading.querySelector(".profile-badges")?.remove();
+    const badges = document.createElement("div");
+    badges.className = "profile-badges";
+    if (data?.is_verified) badges.insertAdjacentHTML("beforeend", '<span class="verified-badge" title="Akun terverifikasi">✓ Terverifikasi</span>');
+    if (data?.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
+    heading.appendChild(badges);
+
+    const developerPanel = document.getElementById("developer-panel");
+    developerPanel.hidden = name !== "DEVkhrisna";
+    if (!developerPanel.hidden) {
+      document.getElementById("role-form").addEventListener("submit", saveMemberRoles);
+    }
 
     const fallback = document.getElementById("profile-avatar-fallback");
     fallback.textContent = name.charAt(0).toUpperCase();
@@ -130,6 +144,37 @@
 
     message.textContent = "Foto profil berhasil diperbarui.";
     await loadProfile();
+  }
+
+  async function saveMemberRoles(event) {
+    event.preventDefault();
+    const name = document.getElementById("role-name").value.trim();
+    const message = document.getElementById("role-message");
+
+    const { data: target, error: lookupError } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("full_name", name)
+      .maybeSingle();
+
+    if (lookupError) {
+      message.textContent = lookupError.message;
+      return;
+    }
+    if (!target) {
+      message.textContent = "Nama pengguna tidak ditemukan.";
+      return;
+    }
+
+    const verified = document.getElementById("role-verified").checked;
+    const debugAccess = document.getElementById("role-debug").checked;
+    const { error } = await supabase.rpc("set_member_roles", {
+      target_user_id: target.id,
+      target_verified: verified,
+      target_debug_access: debugAccess
+    });
+
+    message.textContent = error ? error.message : `Akses untuk ${name} berhasil diperbarui.`;
   }
 
   async function loadPosts() {

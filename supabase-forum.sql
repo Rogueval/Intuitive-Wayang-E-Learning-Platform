@@ -102,3 +102,78 @@ for each row execute function public.handle_new_user();
 
 -- Tell the Supabase API to reload the table list immediately.
 notify pgrst, 'reload schema';
+
+-- Verified and developer access roles.
+alter table public.profiles
+  add column if not exists is_verified boolean not null default false,
+  add column if not exists debug_access boolean not null default false;
+
+drop function if exists public.set_member_roles(uuid, boolean, boolean);
+create or replace function public.set_member_roles(
+  target_user_id uuid,
+  target_verified boolean,
+  target_debug_access boolean
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  caller_profile record;
+begin
+  select full_name, is_verified, debug_access
+  into caller_profile
+  from public.profiles
+  where id = auth.uid();
+
+  -- DEVkhrisna is the only account that can manage special access.
+  if caller_profile.full_name is distinct from 'DEVkhrisna' then
+    raise exception 'Only DEVkhrisna can manage special roles.';
+  end;
+
+  update public.profiles
+  set is_verified = target_verified,
+      debug_access = target_debug_access,
+      updated_at = now()
+  where id = target_user_id;
+end;
+$$;
+
+revoke all on function public.set_member_roles(uuid, boolean, boolean) from public, anon;
+grant execute on function public.set_member_roles(uuid, boolean, boolean) to authenticated;
+
+drop policy if exists "Users update their own profile" on public.profiles;
+create policy "Users update their own profile" on public.profiles
+  for update using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+create or replace function public.protect_special_roles()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if session_user <> 'postgres' and auth.uid() is not null then
+    if new.is_verified is distinct from old.is_verified
+      or new.debug_access is distinct from old.debug_access then
+      raise exception 'Only the developer function can change special roles.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_special_roles_trigger on public.profiles;
+create trigger protect_special_roles_trigger
+before update on public.profiles
+for each row execute function public.protect_special_roles();
+
+update public.profiles
+set debug_access = true,
+    is_verified = true,
+    updated_at = now()
+where lower(full_name) = lower('DEVkhrisna');
+
+notify pgrst, 'reload schema';
