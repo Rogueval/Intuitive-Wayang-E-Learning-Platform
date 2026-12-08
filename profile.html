@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Profil – Forum E-Learning Wayang</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦅</text></svg>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body data-page="profil">
+    <div id="site-header"></div>
+
+    <main>
+      <div class="profile-page">
+        <section class="profile-card">
+          <div class="profile-cover"></div>
+          <div class="profile-main">
+            <div class="profile-avatar-wrap">
+              <img id="profile-avatar" alt="Foto profil" hidden>
+              <span id="profile-avatar-fallback">P</span>
+              <label class="profile-avatar-edit" for="avatar-input" title="Ganti foto profil">✎</label>
+              <input id="avatar-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <div class="profile-heading">
+              <p class="forum-eyebrow">Profil anggota</p>
+              <h1 id="profile-name">Memuat profil…</h1>
+              <p id="profile-email">—</p>
+            </div>
+          </div>
+
+          <form id="profile-form" class="profile-form">
+            <label>Nama lengkap
+              <input id="profile-name-input" type="text" required maxlength="80">
+            </label>
+            <p id="profile-message" class="forum-message"></p>
+            <button id="profile-save" class="forum-primary" type="submit">Simpan perubahan</button>
+          </form>
+
+          <section id="developer-panel" class="developer-panel" hidden>
+            <h2>Developer Control</h2>
+            <p>Berikan badge terverifikasi atau akses debug kepada anggota.</p>
+            <section class="debug-activity" aria-labelledby="last-visitor-title">
+              <div class="debug-activity-heading">
+                <h3 id="last-visitor-title">Pengunjung terakhir</h3>
+                <button id="refresh-last-visitor" type="button" aria-label="Muat ulang pengunjung terakhir" title="Muat ulang">↻</button>
+              </div>
+              <div id="last-visitor" class="last-visitor" aria-live="polite">Memuat aktivitas…</div>
+            </section>
+            <form id="role-form">
+              <label>Nama pengguna
+                <input id="role-name" type="text" required placeholder="Masukkan nama lengkap">
+              </label>
+              <div class="role-options">
+                <label><input id="role-verified" type="checkbox"> Badge terverifikasi</label>
+                <label><input id="role-debug" type="checkbox"> Akses debug</label>
+              </div>
+              <p id="role-message" class="forum-message"></p>
+              <button class="forum-primary" type="submit">Simpan akses</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="profile-posts">
+          <h2>Artikel yang dipublikasikan</h2>
+          <div id="profile-post-list"><p class="forum-empty-comment">Memuat artikel…</p></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="site-footer"></div>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/profile.js"></script>
+  </body>
+</html>
