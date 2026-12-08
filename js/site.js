@@ -133,4 +133,13 @@
       if (input.placeholder === "Tidak ditemukan") input.placeholder = "Cari di sini…";
     });
   }
+
+  var configScript = document.createElement("script");
+  configScript.src = "js/supabase-config.js";
+  configScript.onload = function () {
+    var authScript = document.createElement("script");
+    authScript.src = "js/auth.js";
+    document.body.appendChild(authScript);
+  };
+  document.body.appendChild(configScript);
 })();

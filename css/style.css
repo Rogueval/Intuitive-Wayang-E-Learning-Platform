@@ -1,4 +1,4 @@
-﻿/* Pancasila Jaya – gaya bersama semua halaman.
+﻿/* Forum E-Learning Wayang – gaya bersama semua halaman.
    Warna: var(--dark) var(--gold) var(--gold2) var(--cream) var(--paper) */
 :root {
   --dark: #1b0f0a;
@@ -471,6 +471,128 @@ footer nav a {
   color: var(--cream);
 }
 
+.auth-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+}
+
+.auth-controls button {
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--gold2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-controls .auth-register {
+  background: linear-gradient(#e9bb5f, #c58f2f);
+  color: #2a1508;
+  font-weight: 700;
+}
+
+.auth-controls .auth-logout { border-color: rgba(243, 208, 138, 0.35); }
+.auth-user { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gold2); font-size: 12px; }
+
+.auth-modal[hidden] { display: none; }
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.auth-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 6, 3, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.auth-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #2d190f, #190d08);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  color: var(--cream);
+}
+
+.auth-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cream);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.auth-icon { width: 54px; height: 54px; display: block; margin: 0 auto 8px; }
+.auth-eyebrow { margin: 0; text-align: center; color: var(--gold); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.auth-card h2 { margin: 4px 0 18px; text-align: center; color: var(--gold2); font-size: 28px; }
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(224, 172, 76, 0.25);
+  border-radius: 10px;
+  background: #120907;
+}
+
+.auth-tab {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-tab.active { background: var(--gold); color: #24150b; font-weight: 700; }
+.auth-card form { display: grid; gap: 12px; }
+.auth-card label { display: grid; gap: 6px; font-size: 13px; color: var(--gold2); }
+.auth-card input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: #130a07;
+  color: var(--cream);
+  font: inherit;
+}
+.auth-card input:focus { border-color: var(--gold2); outline: none; box-shadow: 0 0 0 3px rgba(224, 172, 76, 0.12); }
+.auth-message { min-height: 20px; margin: 0; color: var(--gold2); font-size: 13px; text-align: center; }
+.auth-submit {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: linear-gradient(#e9bb5f, #c58f2f);
+  color: #24150b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-submit:disabled,
+.auth-controls button:disabled { opacity: 0.55; cursor: wait; }
+.auth-open { overflow: hidden; }
+
 @media (max-width: 1000px) {
   #burger {
     display: block;
@@ -521,6 +643,19 @@ footer nav a {
     position: static;
     padding: 0;
     border: 0;
+  }
+
+  .auth-controls {
+    width: 100%;
+    margin: 8px 0 0;
+  }
+
+  .auth-controls button {
+    flex: 1;
+  }
+
+  .auth-user {
+    max-width: none;
   }
 }
 
