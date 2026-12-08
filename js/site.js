@@ -134,7 +134,44 @@
       if (input.placeholder === "Tidak ditemukan") input.placeholder = "Cari di sini…";
     });
   }
+   
+window.showWelcomeToast = function (name) {
+    var cleanName = String(name || "Pengguna").trim();
+    var existing = document.querySelector(".welcome-toast");
+    if (existing) existing.remove();
 
+    var toast = document.createElement("div");
+    toast.className = "welcome-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+
+    var span = document.createElement("span");
+    span.appendChild(document.createTextNode("Selamat datang "));
+
+    var strong = document.createElement("strong");
+    strong.textContent = cleanName;
+    span.appendChild(strong);
+    span.appendChild(document.createTextNode("!"));
+
+    toast.appendChild(span);
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(function () {
+      toast.classList.add("show");
+    });
+
+    setTimeout(function () {
+      toast.classList.remove("show");
+      setTimeout(function () {
+        toast.remove();
+      }, 250);
+    }, 3500);
+  };
+
+  var configScript = document.createElement("script");
+  configScript.src = "js/supabase-config.js";
+
+   
   var configScript = document.createElement("script");
   configScript.src = "js/supabase-config.js";
   configScript.onload = function () {
