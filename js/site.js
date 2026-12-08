@@ -1,5 +1,5 @@
 ﻿/* ==========================================================================
-   Pancasila Jaya – komponen bersama untuk SEMUA halaman
+   Forum E-Learning Wayang – komponen bersama untuk SEMUA halaman
    (sprite ikon SVG, header/menu, footer, dropdown, pencarian).
    ========================================================================== */
 (function () {
@@ -14,7 +14,7 @@
 
   var FOOTER = `<footer>
   <div class="in">
-    <a class="brand" href="index.html"><svg style="width:38px;height:38px"><use href="#garuda"/></svg><span><b style="font-size:17px">Pancasila Jaya</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>
+    <a class="brand" href="index.html"><svg style="width:38px;height:38px"><use href="#garuda"/></svg><span><b style="font-size:17px">Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>
     <nav aria-label="Menu footer">
       <a href="index.html">Beranda</a>
     </nav>
@@ -43,7 +43,7 @@
 
   var HEADER =
     '<header><div class="bar">' +
-    '<a class="brand" href="index.html"><svg><use href="#garuda"/></svg><span><b>E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
+    '<a class="brand" href="index.html"><svg><use href="#garuda"/></svg><span><b>Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
@@ -88,7 +88,7 @@
   if (searchForm) {
     var input = document.getElementById("q");
     var searchAliases = {
-      beranda: ["beranda", "beranda utama", "home", "utama", "pancasila jaya"],
+      beranda: ["beranda", "beranda utama", "home", "utama", "forum e-learning wayang"],
       tentang: ["tentang", "pancasila", "nilai pancasila", "sejarah pancasila"],
       wayang: ["wayang", "wayang kulit", "pandawa", "mahabharata", "sejarah wayang", "tokoh wayang"],
       "wayang-ar": ["wayang ar", "ar", "augmented reality", "realitas tertambah", "kamera", "try ar", "coba ar"],
