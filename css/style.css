@@ -295,12 +295,11 @@ h1 em {
   font-size: 0.9em;
 }
 
-.hero .hero-emblem {
+.hero .hero-flag {
   display: block;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 4px;
-  color: var(--gold);
+  width: 54px;
+  height: 36px;
+  margin: 0 auto 6px;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35));
 }
 
@@ -344,6 +343,16 @@ h1 em {
   max-height: 460px;
   justify-self: end;
 }
+
+.hero-ornament {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  color: var(--gold2);
+  opacity: .38;
+  pointer-events: none;
+}
+
 .home-activity {
   border-top: 1px solid rgba(224, 172, 76, .18);
   border-bottom: 1px solid rgba(224, 172, 76, .18);

@@ -6,7 +6,7 @@
   var SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="sun"><stop offset="0" stop-color="#ffd58c" stop-opacity=".95"/><stop offset="1" stop-color="#ffd58c" stop-opacity="0"/></radialGradient>
 <radialGradient id="kel"><stop offset="0" stop-color="#ffc766"/><stop offset="1" stop-color="#7a3a12"/></radialGradient>
-<symbol id="gunungan" viewBox="0 0 100 100"><path d="M50 7C42 23 24 37 18 54c-8 25 8 39 32 39s40-14 32-39C76 37 58 23 50 7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M50 25v55m0-39c-9-3-17 1-23 8m23-8c9-3 17 1 23 8m-23 4c-8-2-14 1-19 6m19-6c8-2 14 1 19 6M37 77h26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="33" r="3" fill="currentColor"/></symbol>
+<symbol id="kawung" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M50 8C64 18 66 33 50 46 34 33 36 18 50 8z"/><path d="M92 50C82 64 67 66 54 50c13-16 28-14 38 0z"/><path d="M50 92C36 82 34 67 50 54c16 13 14 28 0 38z"/><path d="M8 50c10-14 25-16 38 0-13 16-28 14-38 0z"/></g><circle cx="50" cy="50" r="5" fill="currentColor"/></symbol>
 <symbol id="stupa" viewBox="0 0 30 50"><path d="M15 0l2 8c9 4 11 14 11 24v5H2v-5c0-10 2-20 11-24z" fill="#1a0c06"/></symbol>
 <symbol id="gun" viewBox="0 0 60 100"><path d="M30 2C38 25 56 40 56 68c0 20-12 30-26 30S4 88 4 68C4 40 22 25 30 2z" fill="#1a0e08" stroke="#e0ac4c" stroke-width="2.5"/><path d="M30 20c4 18 16 28 16 48 0 14-8 22-16 22S14 82 14 68c0-20 12-30 16-48zM30 40v50M30 56l-10 10M30 56l10 10" fill="none" stroke="#e0ac4c" stroke-width="1.5"/></symbol>
 </defs></svg>`;
