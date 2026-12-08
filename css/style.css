@@ -935,36 +935,24 @@ footer nav a {
 }
 
 .map-region-labels text {
-  fill: #3b2a1a;
+  fill: #fff0c8;
   font-family: Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1.3px;
-  opacity: .8;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 1;
   paint-order: stroke;
-  stroke: rgba(243, 208, 138, .28);
-  stroke-width: .8px;
+  stroke: #21140d;
+  stroke-width: 4px;
+  stroke-linejoin: round;
   text-anchor: middle;
   pointer-events: none;
-}
-
-.map-region-labels text:nth-child(2) {
-  fill: #f0d7a4;
-  stroke: #392514;
-  font-size: 12px;
-  opacity: .95;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8));
 }
 
 .map-region-labels text:nth-child(5) {
-  font-size: 10px;
-  letter-spacing: .8px;
-}
-
-.map-region-labels text:nth-child(6) {
-  fill: #3b2a1a;
-  stroke: rgba(243, 208, 138, .28);
-  stroke-width: .8px;
-  text-anchor: middle;
+  font-size: 18px;
+  letter-spacing: .5px;
 }
 
 .map-islands path:hover {
@@ -2132,6 +2120,15 @@ footer nav a {
   .map-editor,
   .members-panel {
     padding: 14px;
+  }
+
+  .map-region-labels text {
+    font-size: 34px;
+  }
+
+  .map-region-labels text:nth-child(5) {
+    font-size: 24px;
+    letter-spacing: .25px;
   }
 
   .map-origin-form,
