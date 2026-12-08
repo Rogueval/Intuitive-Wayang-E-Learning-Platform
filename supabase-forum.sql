@@ -317,4 +317,19 @@ $$;
 revoke all on function public.get_last_site_access() from public, anon;
 grant execute on function public.get_last_site_access() to authenticated;
 
+create or replace function public.get_recent_active_member_count()
+returns bigint
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select count(*)
+  from public.site_activity
+  where last_seen_at >= now() - interval '24 hours';
+$$;
+
+revoke all on function public.get_recent_active_member_count() from public, anon, authenticated;
+grant execute on function public.get_recent_active_member_count() to anon, authenticated;
+
 notify pgrst, 'reload schema';

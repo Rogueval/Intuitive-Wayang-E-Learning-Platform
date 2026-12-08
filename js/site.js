@@ -12,9 +12,16 @@
 <symbol id="gun" viewBox="0 0 60 100"><path d="M30 2C38 25 56 40 56 68c0 20-12 30-26 30S4 88 4 68C4 40 22 25 30 2z" fill="#1a0e08" stroke="#e0ac4c" stroke-width="2.5"/><path d="M30 20c4 18 16 28 16 48 0 14-8 22-16 22S14 82 14 68c0-20 12-30 16-48zM30 40v50M30 56l-10 10M30 56l10 10" fill="none" stroke="#e0ac4c" stroke-width="1.5"/></symbol>
 </defs></svg>`;
 
+  var BRAND_MARK = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24 5c-3 6-7 9-11 13-3 4-4 9-2 14l13 11 13-11c2-5 1-10-2-14-4-4-8-7-11-13z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M24 12c-2 4-5 6-7 10-1 3 0 7 3 9 2 2 5 2 7 0 3-2 4-6 3-9-2-4-5-6-6-10z" fill="currentColor" opacity=".82"/>
+    <path d="M18 29h12M20 33h8M24 35v5" fill="none" stroke="#24150b" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M14 24l-4-2m24 2 4-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>`;
+
   var FOOTER = `<footer>
   <div class="in">
-    <a class="brand" href="index.html"><svg style="width:38px;height:38px"><use href="#garuda"/></svg><span><b style="font-size:17px">Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>
+    <a class="brand" href="index.html">${BRAND_MARK}<span><b style="font-size:17px">Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>
     <nav aria-label="Menu footer">
       <a href="index.html">Beranda</a>
     </nav>
@@ -43,15 +50,17 @@
 
   var HEADER =
     '<header><div class="bar">' +
-    '<a class="brand" href="index.html"><svg><use href="#garuda"/></svg><span><b>Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
+    '<a class="brand" href="index.html">' + BRAND_MARK + '<span><b>Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
-    link("artikel") +
     '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
     '<div class="menu">' + link("wayang") + link("wayang-ar") + "</div></div>" +
-    '<form id="sf"><input id="q" type="search" placeholder="Cari di sini…" aria-label="Cari halaman"></form>' +
+    '<form id="sf" role="search" autocomplete="off">' +
+    '<label class="sr-only" for="q">Cari seluruh situs</label>' +
+    '<input id="q" type="search" placeholder="Cari di situs…" aria-controls="search-suggestions" aria-autocomplete="list" aria-expanded="false">' +
+    '<div id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Saran pencarian" hidden></div></form>' +
     "</nav></div></header>";
 
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
@@ -88,6 +97,7 @@
 
   if (searchForm) {
     var input = document.getElementById("q");
+    var suggestionList = document.getElementById("search-suggestions");
     var searchAliases = {
       beranda: ["beranda", "beranda utama", "home", "utama", "forum e-learning wayang"],
       tentang: ["tentang", "pancasila", "nilai pancasila", "sejarah pancasila"],
@@ -98,40 +108,158 @@
       kontak: ["kontak", "hubungi", "kontak kami", "alamat", "pesan"]
     };
 
-    function findPage(term) {
-      var normalized = term.toLowerCase().trim()
+    var recommendations = [
+      { label: "Wayang kulit dan Pandawa", description: "Tokoh, kisah, dan sejarah wayang", href: PAGES.wayang[0] },
+      { label: "Nilai Pancasila", description: "Pelajari nilai dan penerapan Pancasila", href: PAGES.tentang[0] },
+      { label: "Artikel terbaru", description: "Cari tulisan dan diskusi komunitas", href: PAGES.artikel[0] },
+      { label: "Wayang AR", description: "Coba pengalaman wayang interaktif", href: PAGES["wayang-ar"][0] }
+    ];
+
+    function normalize(term) {
+      return term.toLowerCase().trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9\s-]/g, " ")
         .replace(/\s+/g, " ");
+    }
 
-      if (!normalized) return null;
+    function matchingPages(term) {
+      var normalized = normalize(term);
+      if (!normalized) return [];
 
       var keys = Object.keys(PAGES);
+      var matches = [];
       for (var i = 0; i < keys.length; i++) {
         var key = keys[i];
         var candidates = [PAGES[key][0], PAGES[key][1], key].concat(searchAliases[key] || []);
+        var bestScore = Infinity;
         for (var j = 0; j < candidates.length; j++) {
-          var candidate = candidates[j].toLowerCase();
-          if (candidate.indexOf(normalized) !== -1 || normalized.indexOf(candidate) !== -1) return key;
+          var candidate = normalize(candidates[j]);
+          var score = candidate === normalized ? 0
+            : candidate.indexOf(normalized) === 0 ? 1
+              : candidate.indexOf(normalized) !== -1 ? 2
+                : normalized.indexOf(candidate) !== -1 && candidate.length > 3 ? 3
+                  : Infinity;
+          bestScore = Math.min(bestScore, score);
         }
+        if (bestScore < Infinity) matches.push({ key: key, score: bestScore });
       }
 
-      return null;
+      return matches.sort(function (a, b) { return a.score - b.score; })
+        .slice(0, 5)
+        .map(function (match) {
+          return {
+            label: PAGES[match.key][1],
+            description: "Buka halaman",
+            href: PAGES[match.key][0],
+            type: "page",
+            score: match.score
+          };
+        });
+    }
+
+    function closeSuggestions() {
+      suggestionList.hidden = true;
+      suggestionList.replaceChildren();
+      input.setAttribute("aria-expanded", "false");
+    }
+
+    function goToSuggestion(item) {
+      window.location.href = item.href;
+    }
+
+    function renderSuggestions(term) {
+      var normalized = normalize(term);
+      var items = normalized
+        ? matchingPages(normalized).concat([{
+            label: "Cari artikel atau diskusi: " + term.trim(),
+            description: "Telusuri judul, topik, isi, dan penulis artikel",
+            href: PAGES.artikel[0] + "?q=" + encodeURIComponent(term.trim()),
+            type: "article"
+          }])
+        : recommendations.map(function (item) {
+            return { label: item.label, description: item.description, href: item.href, type: "recommendation" };
+          });
+
+      suggestionList.replaceChildren();
+      var heading = document.createElement("p");
+      heading.className = "search-suggestions-label";
+      heading.setAttribute("role", "presentation");
+      heading.textContent = normalized ? "Hasil dan pencarian artikel" : "Rekomendasi";
+      suggestionList.appendChild(heading);
+
+      items.forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "search-suggestion";
+        button.setAttribute("role", "option");
+        button.setAttribute("aria-selected", "false");
+        var title = document.createElement("span");
+        title.textContent = item.label;
+        var description = document.createElement("small");
+        description.textContent = item.description;
+        button.append(title, description);
+        button.addEventListener("click", function () { goToSuggestion(item); });
+        suggestionList.appendChild(button);
+      });
+
+      suggestionList.hidden = false;
+      input.setAttribute("aria-expanded", "true");
     }
 
     searchForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      var hit = findPage(input.value);
-
-      if (hit) {
-        window.location.href = PAGES[hit][0];
+      var term = input.value.trim();
+      if (!term) {
+        renderSuggestions("");
+        return;
+      }
+      var matches = matchingPages(term);
+      if (matches.length && matches[0].score <= 2) {
+        window.location.href = matches[0].href;
       } else {
-        input.value = "";
-        input.placeholder = "Tidak ditemukan";
+        window.location.href = PAGES.artikel[0] + "?q=" + encodeURIComponent(term);
       }
     });
 
     input.addEventListener("input", function () {
-      if (input.placeholder === "Tidak ditemukan") input.placeholder = "Cari di sini…";
+      renderSuggestions(input.value);
+    });
+    input.addEventListener("focus", function () {
+      renderSuggestions(input.value);
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeSuggestions();
+        return;
+      }
+      if (event.key === "ArrowDown" && !suggestionList.hidden) {
+        var firstOption = suggestionList.querySelector('[role="option"]');
+        if (firstOption) {
+          event.preventDefault();
+          firstOption.focus();
+        }
+      }
+    });
+    suggestionList.addEventListener("keydown", function (event) {
+      var options = Array.from(suggestionList.querySelectorAll('[role="option"]'));
+      var index = options.indexOf(document.activeElement);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        var nextOption = options[(index + (event.key === "ArrowDown" ? 1 : options.length - 1)) % options.length];
+        if (nextOption) nextOption.focus();
+      } else if (event.key === "Escape") {
+        input.focus();
+        closeSuggestions();
+      }
+    });
+    suggestionList.addEventListener("focusin", function (event) {
+      suggestionList.querySelectorAll('[role="option"]').forEach(function (option) {
+        option.setAttribute("aria-selected", String(option === event.target));
+      });
+    });
+    document.addEventListener("click", function (event) {
+      if (!searchForm.contains(event.target)) closeSuggestions();
     });
   }
    

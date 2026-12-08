@@ -46,6 +46,7 @@
           <label>Kata sandi
             <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter">
           </label>
+          <p id="auth-email-tip" class="auth-email-tip" hidden>Jika email konfirmasi belum terlihat, periksa folder Spam atau Junk.</p>
           <p id="auth-message" class="auth-message" role="status"></p>
           <button id="auth-submit" class="auth-submit" type="submit">Masuk</button>
         </form>
@@ -92,6 +93,7 @@
     });
 
     modal.querySelector(".auth-name-field").hidden = mode !== "register";
+    document.getElementById("auth-email-tip").hidden = mode !== "register";
     document.getElementById("auth-name").required = mode === "register";
     document.getElementById("auth-password").autocomplete = mode === "register" ? "new-password" : "current-password";
     document.getElementById("auth-title").textContent = mode === "register" ? "Buat akun baru" : "Masuk ke akun";
@@ -128,7 +130,7 @@
           options: { data: { full_name: name } }
         });
         if (error) throw error;
-        message.textContent = "Pendaftaran berhasil. Periksa email untuk mengonfirmasi akun.";
+        message.textContent = "Pendaftaran berhasil. Periksa inbox dan folder Spam/Junk untuk email konfirmasi.";
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;

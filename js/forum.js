@@ -4,6 +4,13 @@
   let session = null;
   let posts = [];
   let activeTopic = "Semua";
+  let searchTerm = "";
+  let sourceImage = null;
+  let sourceObjectUrl = null;
+  let croppedObjectUrl = null;
+  let croppedImageFile = null;
+  let imageRevision = 0;
+  let cropRenderRevision = 0;
 
   function loadSupabase() {
     return new Promise((resolve, reject) => {
@@ -48,6 +55,12 @@
       });
       await loadPosts();
       bindControls();
+      const initialSearch = new URLSearchParams(window.location.search).get("q") || "";
+      if (initialSearch) {
+        document.getElementById("forum-search").value = initialSearch;
+        searchTerm = initialSearch.trim().toLocaleLowerCase("id-ID");
+        renderPosts();
+      }
 
       const postId = Number(new URLSearchParams(window.location.search).get("post"));
       if (postId) openPost(postId);
@@ -73,12 +86,25 @@
     let visible = [...posts];
 
     if (activeTopic !== "Semua") visible = visible.filter((post) => post.topic === activeTopic);
+    const terms = searchTerm.split(/\s+/).filter(Boolean);
+    if (terms.length) {
+      visible = visible.filter((post) => {
+        const searchableText = [post.title, post.topic, post.content, post.profiles?.full_name]
+          .join(" ")
+          .toLocaleLowerCase("id-ID");
+        return terms.every((term) => searchableText.includes(term));
+      });
+    }
     if (sort?.value === "oldest") visible.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    document.getElementById("forum-count").textContent = `${visible.length} diskusi ditemukan`;
+    document.getElementById("forum-count").textContent = searchTerm
+      ? `${visible.length} hasil pencarian`
+      : `${visible.length} diskusi ditemukan`;
 
     if (!visible.length) {
-      container.innerHTML = `<div class="forum-empty"><strong>Belum ada diskusi</strong><p>Mulailah topik pertama untuk komunitas.</p></div>`;
+      container.innerHTML = searchTerm
+        ? `<div class="forum-empty"><strong>Artikel tidak ditemukan</strong><p>Coba kata kunci lain atau hapus pencarian.</p></div>`
+        : `<div class="forum-empty"><strong>Belum ada diskusi</strong><p>Mulailah topik pertama untuk komunitas.</p></div>`;
       return;
     }
 
@@ -145,6 +171,10 @@
     });
 
     document.getElementById("forum-sort").addEventListener("change", () => renderPosts());
+    document.getElementById("forum-search").addEventListener("input", (event) => {
+      searchTerm = event.currentTarget.value.trim().toLocaleLowerCase("id-ID");
+      renderPosts();
+    });
 
     document.getElementById("new-post-button").addEventListener("click", () => {
       if (!session) {
@@ -159,49 +189,158 @@
       document.getElementById("post-submit").disabled = false;
       document.getElementById("post-upload-progress").hidden = true;
       document.getElementById("post-upload-progress").dataset.state = "working";
-      document.getElementById("post-image-preview").hidden = true;
-      document.getElementById("post-image-preview").removeAttribute("src");
+      clearPostImage();
       document.getElementById("post-message").textContent = "";
       document.getElementById("post-dialog").showModal();
     });
 
-    document.querySelector(".forum-dialog-close").addEventListener("click", () => document.getElementById("post-dialog").close());
+    document.querySelector(".forum-dialog-close").addEventListener("click", () => {
+      document.getElementById("post-dialog").close();
+      clearPostImage();
+    });
     document.getElementById("post-form").addEventListener("submit", createPost);
     document.getElementById("post-image").addEventListener("change", previewPostImage);
+    document.getElementById("post-crop-position").addEventListener("input", renderCroppedImage);
+    document.getElementById("post-dialog").addEventListener("close", clearPostImage);
 
     document.getElementById("post-detail-dialog").addEventListener("click", (event) => {
       if (event.target === event.currentTarget) event.currentTarget.close();
     });
   }
 
+  function clearCroppedPreview() {
+    if (croppedObjectUrl) URL.revokeObjectURL(croppedObjectUrl);
+    croppedObjectUrl = null;
+    const preview = document.getElementById("post-image-preview");
+    preview.hidden = true;
+    preview.removeAttribute("src");
+  }
+
+  function clearPostImage() {
+    imageRevision++;
+    cropRenderRevision++;
+    sourceImage = null;
+    croppedImageFile = null;
+    if (sourceObjectUrl) URL.revokeObjectURL(sourceObjectUrl);
+    sourceObjectUrl = null;
+    clearCroppedPreview();
+    document.getElementById("post-crop-controls").hidden = true;
+    document.getElementById("post-submit").disabled = false;
+  }
+
   function previewPostImage(event) {
+    clearPostImage();
     const file = event.target.files?.[0];
     const preview = document.getElementById("post-image-preview");
     const message = document.getElementById("post-message");
     message.textContent = "";
 
     if (!file) {
-      preview.hidden = true;
-      preview.removeAttribute("src");
       return;
     }
 
     if (file.type !== "image/png" || !file.name.toLowerCase().endsWith(".png")) {
       event.target.value = "";
-      preview.hidden = true;
       message.textContent = "Pilih file PNG yang valid.";
       return;
     }
 
     if (file.size > 3 * 1024 * 1024) {
       event.target.value = "";
-      preview.hidden = true;
       message.textContent = "Ukuran gambar maksimal 3 MB.";
       return;
     }
 
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
+    document.getElementById("post-submit").disabled = true;
+    const revision = imageRevision;
+    sourceObjectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      if (revision !== imageRevision) return;
+      sourceImage = image;
+      URL.revokeObjectURL(sourceObjectUrl);
+      sourceObjectUrl = null;
+      const position = document.getElementById("post-crop-position");
+      const cropControls = document.getElementById("post-crop-controls");
+      const axisLabel = document.getElementById("post-crop-axis");
+      const ratioDifference = image.width / image.height - 16 / 9;
+      position.disabled = Math.abs(ratioDifference) < 0.001;
+      axisLabel.textContent = Math.abs(ratioDifference) < 0.001
+        ? "Gambar sudah memiliki rasio 16:9"
+        : ratioDifference > 0
+          ? "Geser potongan ke kiri atau kanan"
+          : "Geser potongan ke atas atau bawah";
+      position.value = "50";
+      cropControls.hidden = false;
+      renderCroppedImage();
+    };
+    image.onerror = () => {
+      if (revision !== imageRevision) return;
+      clearPostImage();
+      event.target.value = "";
+      message.textContent = "Gambar PNG tidak dapat dibaca. Coba ekspor ulang sebagai PNG.";
+    };
+    image.src = sourceObjectUrl;
+  }
+
+  function renderCroppedImage() {
+    if (!sourceImage) return;
+
+    const renderRevision = ++cropRenderRevision;
+    const imageId = imageRevision;
+    const targetRatio = 16 / 9;
+    let cropWidth = sourceImage.width;
+    let cropHeight = sourceImage.height;
+    let cropX = 0;
+    let cropY = 0;
+    const position = Number(document.getElementById("post-crop-position").value) / 100;
+
+    if (sourceImage.width / sourceImage.height > targetRatio) {
+      cropWidth = sourceImage.height * targetRatio;
+      cropX = (sourceImage.width - cropWidth) * position;
+    } else {
+      cropHeight = sourceImage.width / targetRatio;
+      cropY = (sourceImage.height - cropHeight) * position;
+    }
+
+    const scale = Math.min(1, 1600 / cropWidth, 900 / cropHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(cropWidth * scale));
+    canvas.height = Math.max(1, Math.round(cropHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) {
+      document.getElementById("post-message").textContent = "Pratinjau gambar tidak dapat dibuat di browser ini.";
+      return;
+    }
+    context.drawImage(sourceImage, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+
+    const submit = document.getElementById("post-submit");
+    submit.disabled = true;
+    canvas.toBlob((blob) => {
+      if (imageId !== imageRevision || renderRevision !== cropRenderRevision) return;
+      if (!blob) {
+        clearCroppedPreview();
+        submit.disabled = false;
+        document.getElementById("post-message").textContent = "Gambar tidak dapat diproses. Coba file PNG lain.";
+        return;
+      }
+      if (blob.size > 3 * 1024 * 1024) {
+        croppedImageFile = null;
+        clearCroppedPreview();
+        submit.disabled = false;
+        document.getElementById("post-message").textContent = "Hasil potongan lebih dari 3 MB. Pilih gambar yang lebih kecil.";
+        return;
+      }
+
+      croppedImageFile = new File([blob], "artikel-wayang.png", { type: "image/png" });
+      if (croppedObjectUrl) URL.revokeObjectURL(croppedObjectUrl);
+      croppedObjectUrl = URL.createObjectURL(blob);
+      const preview = document.getElementById("post-image-preview");
+      preview.src = croppedObjectUrl;
+      preview.hidden = false;
+      document.getElementById("post-message").textContent = "";
+      submit.disabled = false;
+    }, "image/png");
   }
 
   function uploadPostImage(file, path) {
@@ -263,7 +402,12 @@
     const submit = document.getElementById("post-submit");
     const message = document.getElementById("post-message");
     const form = event.currentTarget;
-    const imageFile = document.getElementById("post-image").files?.[0];
+    const selectedImage = document.getElementById("post-image").files?.[0];
+    if (selectedImage && !croppedImageFile) {
+      message.textContent = "Tunggu hasil potongan gambar siap atau pilih file lain.";
+      return;
+    }
+    const imageFile = selectedImage ? croppedImageFile : null;
     submit.disabled = true;
     message.textContent = "";
     setPublishProgress(0, imageFile ? "Memulai upload gambar…" : "Menyimpan artikel…", "working");
@@ -342,6 +486,7 @@
     document.getElementById("post-topic").value = post.topic;
     document.getElementById("post-content").value = post.content;
     document.getElementById("post-image").value = "";
+    clearPostImage();
     document.getElementById("post-message").textContent = "";
     document.getElementById("post-upload-progress").hidden = true;
     document.getElementById("post-upload-progress").dataset.state = "working";

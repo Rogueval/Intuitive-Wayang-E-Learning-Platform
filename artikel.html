@@ -35,6 +35,8 @@
           <section class="forum-feed" aria-live="polite">
             <div class="forum-toolbar">
               <p id="forum-count">Memuat diskusi…</p>
+              <label class="sr-only" for="forum-search">Cari artikel dan diskusi</label>
+              <input id="forum-search" class="forum-toolbar-search" type="search" placeholder="Cari artikel atau topik…">
               <select id="forum-sort" aria-label="Urutkan diskusi">
                 <option value="newest">Terbaru</option>
                 <option value="oldest">Terlama</option>
@@ -68,6 +70,12 @@
         <label>Gambar PNG <span class="forum-input-hint">Opsional · maks. 3 MB</span>
           <input id="post-image" type="file" accept="image/png,.png">
         </label>
+        <div id="post-crop-controls" class="post-crop-controls" hidden>
+          <label for="post-crop-position"><span id="post-crop-axis">Atur posisi potongan</span>
+            <input id="post-crop-position" type="range" min="0" max="100" value="50">
+          </label>
+          <span>Pratinjau dipotong ke rasio 16:9 sebelum diunggah.</span>
+        </div>
         <div id="post-upload-progress" class="post-upload-progress" role="status" aria-live="polite" hidden>
           <div class="post-upload-status"><span id="post-upload-label">Mengunggah gambar…</span><span id="post-upload-percent">0%</span></div>
           <progress id="post-upload-bar" max="100" value="0">0%</progress>

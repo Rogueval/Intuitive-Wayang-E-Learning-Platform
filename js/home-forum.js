@@ -29,6 +29,35 @@
     });
   }
 
+  async function loadActivityCount() {
+    const count = document.getElementById("home-active-count");
+    if (!count || !config.url || !config.anonKey) return;
+
+    try {
+      const response = await fetch(`${config.url.replace(/\/$/, "")}/rest/v1/rpc/get_recent_active_member_count`, {
+        method: "POST",
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${config.anonKey}`,
+          "Content-Type": "application/json"
+        },
+        body: "{}"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || result.error || "Gagal memuat aktivitas komunitas.");
+
+      const activeMembers = Number(result);
+      if (!Number.isSafeInteger(activeMembers) || activeMembers < 0) {
+        throw new Error("Respons jumlah anggota aktif tidak valid.");
+      }
+      count.textContent = new Intl.NumberFormat("id-ID").format(activeMembers);
+    } catch (error) {
+      console.warn("Aktivitas komunitas belum dapat dimuat.", error);
+      count.textContent = "—";
+      count.title = "Statistik aktivitas belum tersedia.";
+    }
+  }
+
   async function initialize() {
     const container = document.getElementById("home-forum-slides");
     if (!container || !config.url || !config.anonKey) return;
@@ -98,4 +127,5 @@
   }
 
   initialize();
+  loadActivityCount();
 })();
