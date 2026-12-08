@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Anggota &amp; Teman – Forum E-Learning Wayang</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎭</text></svg>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body data-page="anggota">
+    <div id="site-header"></div>
+    <main class="forum-page members-page">
+      <header class="forum-hero">
+        <div>
+          <p class="forum-eyebrow">Komunitas Wayang</p>
+          <h1>Anggota &amp; Teman</h1>
+          <p>Temukan anggota komunitas dan kirim permintaan pertemanan. Permintaan baru aktif setelah diterima.</p>
+        </div>
+      </header>
+
+      <p id="members-status" class="members-status" role="status" aria-live="polite">Memuat komunitas…</p>
+      <div id="members-login-prompt" class="members-login-prompt" hidden>
+        <p>Masuk untuk melihat direktori anggota dan mengelola permintaan teman.</p>
+        <button id="members-login-button" class="forum-primary" type="button">Masuk</button>
+      </div>
+
+      <div id="members-app" class="members-app" hidden>
+        <section class="members-panel" aria-labelledby="members-directory-heading">
+          <div class="members-panel-heading">
+            <div>
+              <p class="forum-eyebrow">Kenali komunitas</p>
+              <h2 id="members-directory-heading">Direktori anggota</h2>
+            </div>
+            <label class="sr-only" for="members-search">Cari nama anggota</label>
+            <input id="members-search" class="members-search" type="search" maxlength="80" placeholder="Cari nama anggota…">
+          </div>
+          <div id="members-directory" class="members-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="members-panel" aria-labelledby="friend-requests-heading">
+          <div class="members-panel-heading">
+            <div>
+              <p class="forum-eyebrow">Perlu persetujuan</p>
+              <h2 id="friend-requests-heading">Permintaan teman</h2>
+            </div>
+          </div>
+          <div id="friend-requests" class="members-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="members-panel" aria-labelledby="friends-heading">
+          <div class="members-panel-heading">
+            <div>
+              <p class="forum-eyebrow">Terhubung</p>
+              <h2 id="friends-heading">Teman saya</h2>
+            </div>
+          </div>
+          <div id="member-friends" class="members-grid" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/members.js"></script>
+  </body>
+</html>

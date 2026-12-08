@@ -4,6 +4,13 @@
   let supabase = null;
   let recordedSiteAccessUserId = null;
 
+  function publishSupabaseClient(client) {
+    window.wayangSupabase = client;
+    if (typeof window.resolveWayangSupabase === "function") {
+      window.resolveWayangSupabase(client);
+    }
+  }
+
   function loadSupabase() {
     return new Promise((resolve, reject) => {
       if (window.supabase) return resolve(window.supabase);
@@ -244,6 +251,7 @@
 
     if (!configured) {
       addHeaderControls(null);
+      publishSupabaseClient(null);
       return;
     }
 
@@ -252,6 +260,7 @@
       supabase = client.createClient(config.url, config.anonKey);
       const { data } = await supabase.auth.getSession();
       addHeaderControls(data.session);
+      publishSupabaseClient(supabase);
       if (data.session) {
         showSessionWelcome(data.session);
       } else if (!sessionStorage.getItem("welcome_guest_shown") && typeof window.showWelcomeToast === "function") {
@@ -268,6 +277,7 @@
       });
     } catch (error) {
       addHeaderControls(null);
+      publishSupabaseClient(supabase);
     }
   }
 

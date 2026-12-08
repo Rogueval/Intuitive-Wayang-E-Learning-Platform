@@ -22,6 +22,19 @@
           <button id="new-post-button" class="forum-primary" type="button">+ Buat artikel</button>
         </header>
 
+        <aside class="article-guidelines" aria-labelledby="article-guidelines-title">
+          <div>
+            <h2 id="article-guidelines-title">Panduan artikel &amp; unggahan</h2>
+            <p>Bagikan karya yang relevan dengan wayang atau Pancasila, gunakan bahasa yang saling menghormati, dan jangan cantumkan data pribadi.</p>
+          </div>
+          <ul>
+            <li>Tulis karya sendiri atau cantumkan sumber dan izin penggunaan.</li>
+            <li>Unggah hanya gambar milik sendiri atau yang boleh digunakan; PNG maks. 3 MB.</li>
+            <li>Hindari ujaran kebencian, pelecehan, konten seksual/kekerasan, dan informasi pribadi orang lain.</li>
+            <li>Jangan mengirim spam, promosi berulang, atau konten yang tidak relevan.</li>
+          </ul>
+        </aside>
+
         <div class="forum-layout">
           <aside class="forum-sidebar">
             <h2>Topik</h2>
@@ -67,6 +80,11 @@
         <label>Artikel
           <textarea id="post-content" required rows="7" maxlength="5000" placeholder="Bagikan cerita, pengetahuan, atau pertanyaan Anda…"></textarea>
         </label>
+        <aside class="article-guidelines article-guidelines-dialog">
+          <strong>Aturan publikasi</strong>
+          <p>Konten harus relevan, sopan, dan karya sendiri atau berizin. Jangan unggah data pribadi, pelecehan, ujaran kebencian, konten seksual/kekerasan, spam, promosi berulang, atau gambar tanpa izin.</p>
+          <p>Gambar: PNG maks. 3 MB dan akan dipotong ke rasio 16:9.</p>
+        </aside>
         <label>Gambar PNG <span class="forum-input-hint">Opsional · maks. 3 MB</span>
           <input id="post-image" type="file" accept="image/png,.png">
         </label>
@@ -81,6 +99,10 @@
           <progress id="post-upload-bar" max="100" value="0">0%</progress>
         </div>
         <img id="post-image-preview" class="post-image-preview" alt="Pratinjau gambar" hidden>
+        <label class="article-rules-accept">
+          <input id="post-rules-accept" type="checkbox" required>
+          Saya sudah membaca dan akan mengikuti aturan publikasi.
+        </label>
         <p id="post-message" class="forum-message"></p>
         <button id="post-submit" class="forum-primary" type="submit">Publikasikan</button>
       </form>

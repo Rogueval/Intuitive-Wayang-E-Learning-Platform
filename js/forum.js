@@ -46,8 +46,11 @@
     if (!config.url || !config.anonKey) return;
 
     try {
-      const client = await loadSupabase();
-      supabase = client.createClient(config.url, config.anonKey);
+      if (window.wayangSupabaseReady) supabase = await window.wayangSupabaseReady;
+      if (!supabase) {
+        const client = await loadSupabase();
+        supabase = client.createClient(config.url, config.anonKey);
+      }
       const auth = await supabase.auth.getSession();
       session = auth.data.session;
       supabase.auth.onAuthStateChange((_event, nextSession) => {

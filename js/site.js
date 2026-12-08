@@ -34,11 +34,24 @@
     wayang: ["wayang.html", "Wayang"],
     "wayang-ar": ["wayang-ar.html", "Wayang AR"],
     galeri: ["galeri.html", "Galeri"],
+    "peta-wayang": ["peta-wayang.html", "Peta Wayang"],
+    anggota: ["anggota.html", "Anggota"],
     artikel: ["artikel.html", "Artikel"],
     kontak: ["kontak.html", "Kontak"]
   };
 
   var cur = document.body.dataset.page || "beranda";
+  var resolveSupabaseReady;
+  var supabaseReadyResolved = false;
+  window.wayangSupabaseReady = new Promise(function (resolve) {
+    resolveSupabaseReady = resolve;
+  });
+  window.resolveWayangSupabase = function (client) {
+    if (supabaseReadyResolved) return;
+    supabaseReadyResolved = true;
+    window.wayangSupabase = client;
+    resolveSupabaseReady(client);
+  };
 
   function link(key, label) {
     var isCurrent = cur === key;
@@ -50,13 +63,15 @@
   var HEADER =
     '<header><div class="bar">' +
     '<a class="brand" href="index.html">' + BRAND_MARK + '<span><b>Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
+    '<nav class="header-shortcuts" aria-label="Navigasi cepat">' + link("beranda") + link("artikel") + '</nav>' +
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
     link("artikel") +
-    '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" ? " on" : "") + '" id="dd">' +
+    '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" || cur === "peta-wayang" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
-    '<div class="menu">' + link("wayang") + link("wayang-ar") + "</div></div>" +
+    '<div class="menu">' + link("wayang") + link("wayang-ar") + link("peta-wayang") + "</div></div>" +
+    link("anggota") +
     '<form id="sf" role="search" autocomplete="off">' +
     '<label class="sr-only" for="q">Cari seluruh situs</label>' +
     '<input id="q" type="search" placeholder="Cari di situs…" aria-controls="search-suggestions" aria-autocomplete="list" aria-expanded="false">' +
@@ -104,6 +119,8 @@
       wayang: ["wayang", "wayang kulit", "pandawa", "mahabharata", "sejarah wayang", "tokoh wayang"],
       "wayang-ar": ["wayang ar", "ar", "augmented reality", "realitas tertambah", "kamera", "try ar", "coba ar"],
       galeri: ["galeri", "foto", "gambar", "koleksi"],
+      "peta-wayang": ["peta wayang", "peta indonesia", "asal wayang", "wayang daerah", "daerah asal"],
+      anggota: ["anggota", "teman", "komunitas", "cari anggota"],
       artikel: ["artikel", "tulisan", "bacaan", "berita"],
       kontak: ["kontak", "hubungi", "kontak kami", "alamat", "pesan"]
     };
@@ -112,7 +129,9 @@
       { label: "Wayang kulit dan Pandawa", description: "Tokoh, kisah, dan sejarah wayang", href: PAGES.wayang[0] },
       { label: "Nilai Pancasila", description: "Pelajari nilai dan penerapan Pancasila", href: PAGES.tentang[0] },
       { label: "Artikel terbaru", description: "Cari tulisan dan diskusi komunitas", href: PAGES.artikel[0] },
-      { label: "Wayang AR", description: "Coba pengalaman wayang interaktif", href: PAGES["wayang-ar"][0] }
+      { label: "Wayang AR", description: "Coba pengalaman wayang interaktif", href: PAGES["wayang-ar"][0] },
+      { label: "Peta Wayang Nusantara", description: "Jelajahi asal-usul wayang di Indonesia", href: PAGES["peta-wayang"][0] },
+      { label: "Anggota komunitas", description: "Temukan anggota dan kirim permintaan teman", href: PAGES.anggota[0] }
     ];
 
     function normalize(term) {
@@ -304,12 +323,26 @@
     }, { once: true });
   };
 
-  var configScript = document.createElement("script");
-  configScript.src = "js/supabase-config.js";
-  configScript.onload = function () {
+  function loadAuthScript() {
     var authScript = document.createElement("script");
     authScript.src = "js/auth.js";
+    authScript.onerror = function () {
+      window.resolveWayangSupabase(null);
+      console.error("Layanan autentikasi tidak dapat dimuat.");
+    };
     document.body.appendChild(authScript);
-  };
-  document.body.appendChild(configScript);
+  }
+
+  if (window.SUPABASE_CONFIG) {
+    loadAuthScript();
+  } else {
+    var configScript = document.createElement("script");
+    configScript.src = "js/supabase-config.js";
+    configScript.onload = loadAuthScript;
+    configScript.onerror = function () {
+      window.resolveWayangSupabase(null);
+      console.error("Konfigurasi Supabase tidak dapat dimuat.");
+    };
+    document.body.appendChild(configScript);
+  }
 })();
