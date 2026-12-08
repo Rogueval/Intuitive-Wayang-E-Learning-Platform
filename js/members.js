@@ -275,10 +275,14 @@
       avatar.appendChild(makeElement("span", "", initial(member.full_name)));
     }
 
-    card.append(
+    const profileLink = makeElement("a", "member-profile-link");
+    profileLink.href = `profile.html?id=${encodeURIComponent(member.member_id)}`;
+    profileLink.append(
       avatar,
-      makeElement("strong", "member-name", member.full_name || "Pengguna")
+      makeElement("strong", "member-name", member.full_name || "Pengguna"),
+      makeElement("span", "member-profile-prompt", "Lihat profil")
     );
+    card.appendChild(profileLink);
     return card;
   }
 

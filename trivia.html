@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Trivia Wayang – Forum E-Learning Wayang</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎭</text></svg>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body data-page="trivia">
+    <div id="site-header"></div>
+    <main class="forum-page trivia-page">
+      <header class="forum-hero">
+        <div>
+          <p class="forum-eyebrow">Belajar sambil bermain</p>
+          <h1>Trivia Wayang Nusantara</h1>
+          <p>Jawab pertanyaan seputar wayang dari berbagai daerah. Batch baru dapat ditambahkan setiap bulan.</p>
+        </div>
+      </header>
+
+      <p id="trivia-status" class="members-status" role="status" aria-live="polite">Memuat batch trivia…</p>
+
+      <section class="trivia-panel" aria-labelledby="trivia-batch-title">
+        <div id="trivia-batches" class="trivia-batches" role="group" aria-label="Pilih batch trivia bulanan"></div>
+        <div class="trivia-heading">
+          <div>
+            <p class="forum-eyebrow">Batch bulanan</p>
+            <h2 id="trivia-batch-title">Pilih batch trivia</h2>
+          </div>
+          <p id="trivia-progress" class="trivia-progress" aria-live="polite"></p>
+        </div>
+        <div id="trivia-questions" class="trivia-questions" aria-live="polite"></div>
+      </section>
+
+      <section id="trivia-editor" class="trivia-editor" hidden aria-labelledby="trivia-editor-title">
+        <div>
+          <p class="forum-eyebrow">Khusus developer</p>
+          <h2 id="trivia-editor-title">Tambahkan pertanyaan</h2>
+          <p>Jadwalkan pertanyaan untuk batch bulan ini atau bulan berikutnya. Batch tampil otomatis saat bulannya tiba.</p>
+        </div>
+        <form id="trivia-question-form" class="trivia-question-form">
+          <label>Bulan batch
+            <input id="trivia-question-month" type="month" required>
+          </label>
+          <label class="trivia-question-prompt">Pertanyaan
+            <textarea id="trivia-question-text" rows="3" maxlength="500" minlength="8" required></textarea>
+          </label>
+          <div class="trivia-answer-fields">
+            <label>Pilihan 1
+              <input class="trivia-answer-input" type="text" maxlength="150" required>
+            </label>
+            <label>Pilihan 2
+              <input class="trivia-answer-input" type="text" maxlength="150" required>
+            </label>
+            <label>Pilihan 3
+              <input class="trivia-answer-input" type="text" maxlength="150" required>
+            </label>
+            <label>Pilihan 4
+              <input class="trivia-answer-input" type="text" maxlength="150" required>
+            </label>
+          </div>
+          <fieldset class="trivia-correct-options">
+            <legend>Pilih jawaban yang benar</legend>
+            <label><input type="radio" name="trivia-correct-option" value="0" required> Pilihan 1</label>
+            <label><input type="radio" name="trivia-correct-option" value="1"> Pilihan 2</label>
+            <label><input type="radio" name="trivia-correct-option" value="2"> Pilihan 3</label>
+            <label><input type="radio" name="trivia-correct-option" value="3"> Pilihan 4</label>
+          </fieldset>
+          <label class="trivia-question-prompt">Penjelasan jawaban
+            <textarea id="trivia-question-explanation" rows="3" maxlength="1500" required></textarea>
+          </label>
+          <p id="trivia-editor-status" class="forum-message" role="status" aria-live="polite"></p>
+          <button id="trivia-question-submit" class="forum-primary" type="submit">Tambahkan ke batch</button>
+        </form>
+      </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/trivia.js"></script>
+  </body>
+</html>

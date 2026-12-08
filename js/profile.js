@@ -2,6 +2,9 @@
   const config = window.SUPABASE_CONFIG || {};
   let supabase = null;
   let session = null;
+  let profileId = null;
+  let isOwner = false;
+  let profileDisplayName = "Pengguna";
 
   function loadSupabase() {
     return new Promise((resolve, reject) => {
@@ -26,12 +29,18 @@
     }
 
     try {
-      const client = await loadSupabase();
-      supabase = client.createClient(config.url, config.anonKey);
-      const { data } = await supabase.auth.getSession();
+      if (window.wayangSupabaseReady) supabase = await window.wayangSupabaseReady;
+      if (!supabase) {
+        const client = await loadSupabase();
+        supabase = client.createClient(config.url, config.anonKey);
+      }
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
       session = data.session;
+      const requestedProfileId = new URLSearchParams(window.location.search).get("id");
+      profileId = requestedProfileId || session?.user?.id || null;
 
-      if (!session) {
+      if (!profileId) {
         if (profileName) profileName.textContent = "Silakan masuk";
         const profileEmail = document.getElementById("profile-email");
         if (profileEmail) profileEmail.textContent = "Anda harus login untuk melihat profil.";
@@ -39,47 +48,59 @@
         if (profileForm) profileForm.hidden = true;
         const postList = document.getElementById("profile-post-list");
         if (postList) postList.textContent = "Masuk untuk melihat artikel yang Anda publikasikan.";
+        const privateDetails = document.getElementById("profile-about");
+        if (privateDetails) privateDetails.textContent = "Masuk untuk melihat perkenalan Anda.";
         return;
       }
 
+      isOwner = session?.user?.id === profileId;
       await loadProfile();
+      await loadPrivateDetails();
       await loadPosts();
 
-      document.getElementById("profile-form")?.addEventListener("submit", saveProfile);
-      document.getElementById("avatar-input")?.addEventListener("change", uploadAvatar);
+      if (isOwner) {
+        document.getElementById("profile-form")?.addEventListener("submit", saveProfile);
+        document.getElementById("private-details-form")?.addEventListener("submit", savePrivateDetails);
+        document.getElementById("avatar-input")?.addEventListener("change", uploadAvatar);
+      } else {
+        await loadMemberRelationship();
+      }
     } catch (error) {
       if (profileName) profileName.textContent = "Gagal memuat profil";
       const message = document.getElementById("profile-message");
       if (message) message.textContent = error.message;
+      const postList = document.getElementById("profile-post-list");
+      if (postList) postList.textContent = error.message;
+      console.error("Gagal memuat profil anggota.", error);
     }
   }
 
   async function loadProfile() {
-    let { data, error } = await supabase
+    const { data, error } = await supabase
       .from("profiles")
-      .select("full_name,avatar_url,is_verified,debug_access,is_developer")
-      .eq("id", session.user.id)
+      .select("full_name,avatar_url,is_verified")
+      .eq("id", profileId)
       .maybeSingle();
 
-    if (error && /is_developer|schema cache|column/i.test(error.message)) {
-      const fallback = await supabase
-        .from("profiles")
-        .select("full_name,avatar_url,is_verified,debug_access")
-        .eq("id", session.user.id)
-        .maybeSingle();
-      data = fallback.data;
-      error = fallback.error;
-    }
-
     if (error) throw error;
+    if (!data) throw new Error("Profil anggota tidak ditemukan.");
 
-    const name = data?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Pengguna";
+    const name = data.full_name || (isOwner && session.user.user_metadata?.full_name) || "Pengguna";
+    profileDisplayName = name;
+    document.title = `${name} – Profil Forum E-Learning Wayang`;
     const profileName = document.getElementById("profile-name");
     if (profileName) profileName.textContent = name;
     const profileNameInput = document.getElementById("profile-name-input");
-    if (profileNameInput) profileNameInput.value = name;
+    if (profileNameInput && isOwner) profileNameInput.value = name;
     const profileEmail = document.getElementById("profile-email");
-    if (profileEmail) profileEmail.textContent = session.user.email || "Email tidak tersedia";
+    if (profileEmail) {
+      profileEmail.hidden = !isOwner;
+      profileEmail.textContent = isOwner ? session.user.email || "Email tidak tersedia" : "";
+    }
+    const profileForm = document.getElementById("profile-form");
+    if (profileForm) profileForm.hidden = !isOwner;
+    const avatarEdit = document.querySelector(".profile-avatar-edit");
+    if (avatarEdit) avatarEdit.hidden = !isOwner;
 
     const heading = document.querySelector(".profile-heading");
     if (heading) {
@@ -87,34 +108,190 @@
       const badges = document.createElement("div");
       badges.className = "profile-badges";
       if (data?.is_verified) badges.insertAdjacentHTML("beforeend", '<span class="verified-badge" title="Akun terverifikasi">✓ Terverifikasi</span>');
-      if (data?.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
-      if (data?.is_developer) badges.insertAdjacentHTML("beforeend", '<span class="developer-badge" title="Developer">Developer</span>');
-      heading.appendChild(badges);
-    }
-
-    const developerPanel = document.getElementById("developer-panel");
-    if (developerPanel) developerPanel.hidden = data?.is_developer !== true;
-    if (developerPanel && !developerPanel.hidden) {
-      const roleForm = document.getElementById("role-form");
-      if (roleForm && !roleForm.dataset.bound) {
-        roleForm.addEventListener("submit", saveMemberRoles);
-        roleForm.dataset.bound = "true";
+      let isDeveloper = false;
+      if (isOwner) {
+        let { data: roleData, error: roleError } = await supabase
+          .from("profiles")
+          .select("debug_access,is_developer")
+          .eq("id", profileId)
+          .maybeSingle();
+        if (roleError && /debug_access|is_developer|schema cache|column/i.test(roleError.message)) {
+          const fallback = await supabase.from("profiles").select("debug_access").eq("id", profileId).maybeSingle();
+          roleData = fallback.data;
+          roleError = fallback.error;
+        }
+        if (roleError) throw roleError;
+        isDeveloper = roleData?.is_developer === true;
+        if (roleData?.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
+        if (isDeveloper) badges.insertAdjacentHTML("beforeend", '<span class="developer-badge" title="Developer">Developer</span>');
       }
-      document.getElementById("refresh-last-visitor")?.addEventListener("click", loadLastVisitor);
-      await loadLastVisitor();
+      heading.appendChild(badges);
+
+      const developerPanel = document.getElementById("developer-panel");
+      if (developerPanel) developerPanel.hidden = !isOwner || !isDeveloper;
+      if (developerPanel && !developerPanel.hidden) {
+        const roleForm = document.getElementById("role-form");
+        if (roleForm && !roleForm.dataset.bound) {
+          roleForm.addEventListener("submit", saveMemberRoles);
+          roleForm.dataset.bound = "true";
+        }
+        document.getElementById("refresh-last-visitor")?.addEventListener("click", loadLastVisitor);
+        await loadLastVisitor();
+      }
     }
 
     const fallback = document.getElementById("profile-avatar-fallback");
     if (fallback) fallback.textContent = name.charAt(0).toUpperCase();
 
-    if (data?.avatar_url) {
-      const image = document.getElementById("profile-avatar");
-      if (image) {
+    const image = document.getElementById("profile-avatar");
+    if (image) {
+      image.hidden = !data.avatar_url;
+      if (data.avatar_url) {
         image.src = data.avatar_url;
-        image.hidden = false;
+        image.onerror = () => {
+          image.hidden = true;
+          if (fallback) fallback.hidden = false;
+        };
         if (fallback) fallback.hidden = true;
+      } else if (fallback) {
+        fallback.hidden = false;
       }
     }
+  }
+
+  async function loadPrivateDetails() {
+    const about = document.getElementById("profile-about");
+    const form = document.getElementById("private-details-form");
+    if (form) form.hidden = !isOwner;
+    if (!about) return;
+    if (!isOwner && !session) {
+      about.textContent = "Perkenalan hanya terlihat oleh pemilik dan teman yang sudah diterima.";
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("member_private_details")
+      .select("about")
+      .eq("user_id", profileId)
+      .maybeSingle();
+
+    if (error) {
+      about.textContent = isOwner
+        ? "Perkenalan belum dapat dimuat. Pastikan pembaruan skema Supabase sudah diterapkan."
+        : "Perkenalan hanya terlihat oleh pemilik dan teman yang sudah diterima.";
+      if (isOwner) {
+        document.getElementById("private-details-message").textContent = error.message;
+        console.error("Gagal memuat perkenalan profil.", error);
+      }
+      return;
+    }
+
+    const introduction = data?.about?.trim() || "";
+    if (isOwner) {
+      document.getElementById("profile-about-input").value = introduction;
+      about.textContent = introduction || "Tambahkan perkenalan singkat agar teman dapat mengenal Anda.";
+    } else {
+      about.textContent = data
+        ? introduction || "Anggota ini belum menambahkan perkenalan."
+        : "Perkenalan hanya terlihat oleh pemilik dan teman yang sudah diterima.";
+    }
+  }
+
+  async function loadMemberRelationship() {
+    const container = document.getElementById("member-relationship");
+    if (!container) return;
+    container.hidden = false;
+    container.replaceChildren();
+
+    if (!session) {
+      container.appendChild(document.createTextNode("Masuk untuk mengirim permintaan teman. "));
+      const login = document.createElement("button");
+      login.type = "button";
+      login.className = "member-action";
+      login.textContent = "Masuk";
+      login.addEventListener("click", () => {
+        const authLogin = document.querySelector(".auth-login");
+        if (authLogin) authLogin.click();
+        else container.appendChild(document.createTextNode(" Gunakan tombol Masuk di navigasi."));
+      });
+      container.appendChild(login);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("friend_requests")
+      .select("id,requester_id,recipient_id,status")
+      .or(`and(requester_id.eq.${session.user.id},recipient_id.eq.${profileId}),and(requester_id.eq.${profileId},recipient_id.eq.${session.user.id})`)
+      .maybeSingle();
+
+    if (error) {
+      container.textContent = `Status pertemanan tidak dapat dimuat: ${error.message}`;
+      console.error("Gagal memuat status pertemanan profil.", error);
+      return;
+    }
+
+    if (!data) {
+      addRelationshipButton(container, "Tambah teman", "request_friend", { target_user_id: profileId });
+      return;
+    }
+
+    if (data.status === "accepted") {
+      container.appendChild(document.createTextNode("Anda berteman dengan anggota ini. "));
+      addRelationshipButton(container, "Hapus teman", "remove_friend", { target_user_id: profileId }, true);
+      return;
+    }
+
+    if (data.requester_id === session.user.id) {
+      container.textContent = "Permintaan teman menunggu persetujuan.";
+    } else {
+      container.appendChild(document.createTextNode("Anggota ini mengirim permintaan teman. "));
+      addRelationshipButton(container, "Terima", "respond_friend_request", { target_request_id: data.id, accept_request: true });
+      addRelationshipButton(container, "Tolak", "respond_friend_request", { target_request_id: data.id, accept_request: false }, true);
+    }
+  }
+
+  function addRelationshipButton(container, label, procedure, parameters, secondary) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = secondary ? "member-action member-action-secondary" : "member-action";
+    button.textContent = label;
+    button.addEventListener("click", async () => {
+      if (procedure === "remove_friend" && !window.confirm("Hapus teman ini dari daftar teman Anda?")) return;
+      button.disabled = true;
+      const { error } = await supabase.rpc(procedure, parameters);
+      if (error) {
+        button.disabled = false;
+        document.getElementById("member-relationship").appendChild(document.createTextNode(` ${error.message}`));
+        console.error(`Gagal menjalankan ${procedure}.`, error);
+        return;
+      }
+      await loadMemberRelationship();
+      await loadPrivateDetails();
+    });
+    container.appendChild(button);
+  }
+
+  async function savePrivateDetails(event) {
+    event.preventDefault();
+    const message = document.getElementById("private-details-message");
+    const button = document.getElementById("private-details-save");
+    button.disabled = true;
+    message.textContent = "Menyimpan perkenalan…";
+    const { error } = await supabase
+      .from("member_private_details")
+      .upsert({
+        user_id: session.user.id,
+        about: document.getElementById("profile-about-input").value.trim(),
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+    button.disabled = false;
+    if (error) {
+      message.textContent = `Perkenalan tidak dapat disimpan: ${error.message}`;
+      console.error("Gagal menyimpan perkenalan profil.", error);
+      return;
+    }
+    message.textContent = "Perkenalan berhasil disimpan.";
+    await loadPrivateDetails();
   }
 
   async function loadLastVisitor() {
@@ -272,7 +449,7 @@
     const { data, error } = await supabase
       .from("posts")
       .select("id,title,topic,content,created_at")
-      .eq("user_id", session.user.id)
+      .eq("user_id", profileId)
       .order("created_at", { ascending: false });
 
     const container = document.getElementById("profile-post-list");
@@ -282,7 +459,7 @@
     }
 
     if (!data?.length) {
-      container.innerHTML = `<p class="forum-empty-comment">Anda belum menerbitkan artikel.</p>`;
+      container.innerHTML = `<p class="forum-empty-comment">${isOwner ? "Anda belum menerbitkan artikel." : `${escapeHtml(profileDisplayName)} belum menerbitkan artikel.`}</p>`;
       return;
     }
 

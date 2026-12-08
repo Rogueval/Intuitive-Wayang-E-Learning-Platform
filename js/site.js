@@ -35,6 +35,7 @@
     "wayang-ar": ["wayang-ar.html", "Wayang AR"],
     galeri: ["galeri.html", "Galeri"],
     "peta-wayang": ["peta-wayang.html", "Peta Wayang"],
+    trivia: ["trivia.html", "Trivia Wayang"],
     anggota: ["anggota.html", "Anggota"],
     artikel: ["artikel.html", "Artikel"],
     kontak: ["kontak.html", "Kontak"]
@@ -68,9 +69,9 @@
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
     link("artikel") +
-    '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" || cur === "peta-wayang" ? " on" : "") + '" id="dd">' +
+    '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" || cur === "peta-wayang" || cur === "trivia" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
-    '<div class="menu">' + link("wayang") + link("wayang-ar") + link("peta-wayang") + "</div></div>" +
+    '<div class="menu">' + link("wayang") + link("wayang-ar") + link("peta-wayang") + link("trivia") + "</div></div>" +
     link("anggota") +
     '<form id="sf" role="search" autocomplete="off">' +
     '<label class="sr-only" for="q">Cari seluruh situs</label>' +
@@ -120,6 +121,7 @@
       "wayang-ar": ["wayang ar", "ar", "augmented reality", "realitas tertambah", "kamera", "try ar", "coba ar"],
       galeri: ["galeri", "foto", "gambar", "koleksi"],
       "peta-wayang": ["peta wayang", "peta indonesia", "asal wayang", "wayang daerah", "daerah asal"],
+      trivia: ["trivia", "kuis", "kuis wayang", "tebak wayang", "pertanyaan wayang"],
       anggota: ["anggota", "teman", "komunitas", "cari anggota"],
       artikel: ["artikel", "tulisan", "bacaan", "berita"],
       kontak: ["kontak", "hubungi", "kontak kami", "alamat", "pesan"]
@@ -131,6 +133,7 @@
       { label: "Artikel terbaru", description: "Cari tulisan dan diskusi komunitas", href: PAGES.artikel[0] },
       { label: "Wayang AR", description: "Coba pengalaman wayang interaktif", href: PAGES["wayang-ar"][0] },
       { label: "Peta Wayang Nusantara", description: "Jelajahi asal-usul wayang di Indonesia", href: PAGES["peta-wayang"][0] },
+      { label: "Trivia Wayang", description: "Jawab kuis bulanan tentang wayang Nusantara", href: PAGES.trivia[0] },
       { label: "Anggota komunitas", description: "Temukan anggota dan kirim permintaan teman", href: PAGES.anggota[0] }
     ];
 
