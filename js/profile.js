@@ -42,6 +42,7 @@
 
       document.getElementById("profile-form").addEventListener("submit", saveProfile);
       document.getElementById("avatar-input").addEventListener("change", uploadAvatar);
+      document.getElementById("refresh-last-visitor").addEventListener("click", loadLastVisitor);
     } catch (error) {
       document.getElementById("profile-name").textContent = "Gagal memuat profil";
       document.getElementById("profile-message").textContent = error.message;
@@ -51,7 +52,7 @@
   async function loadProfile() {
     const { data, error } = await supabase
       .from("profiles")
-      .select("full_name,avatar_url,is_verified,debug_access")
+      .select("full_name,avatar_url,is_verified,debug_access,is_developer")
       .eq("id", session.user.id)
       .maybeSingle();
 
@@ -68,12 +69,18 @@
     badges.className = "profile-badges";
     if (data?.is_verified) badges.insertAdjacentHTML("beforeend", '<span class="verified-badge" title="Akun terverifikasi">✓ Terverifikasi</span>');
     if (data?.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
+    if (data?.is_developer) badges.insertAdjacentHTML("beforeend", '<span class="developer-badge" title="Developer">Developer</span>');
     heading.appendChild(badges);
 
     const developerPanel = document.getElementById("developer-panel");
-    developerPanel.hidden = name !== "DEVkhrisna";
+    developerPanel.hidden = data?.is_developer !== true;
     if (!developerPanel.hidden) {
-      document.getElementById("role-form").addEventListener("submit", saveMemberRoles);
+      const roleForm = document.getElementById("role-form");
+      if (!roleForm.dataset.bound) {
+        roleForm.addEventListener("submit", saveMemberRoles);
+        roleForm.dataset.bound = "true";
+      }
+      await loadLastVisitor();
     }
 
     const fallback = document.getElementById("profile-avatar-fallback");
@@ -85,6 +92,67 @@
       image.hidden = false;
       fallback.hidden = true;
     }
+  }
+
+  async function loadLastVisitor() {
+    const container = document.getElementById("last-visitor");
+    if (!container || !supabase) return;
+    container.textContent = "Memuat aktivitas…";
+
+    const { data, error } = await supabase.rpc("get_last_site_access");
+    if (error) {
+      container.textContent = `Tidak dapat memuat aktivitas: ${error.message}`;
+      return;
+    }
+
+    const visitor = data?.[0];
+    if (!visitor) {
+      container.textContent = "Belum ada pengunjung lain yang masuk. Aktivitas mencatat akun yang login saja.";
+      return;
+    }
+
+    const row = document.createElement("div");
+    row.className = "last-visitor-card";
+
+    if (visitor.avatar_url) {
+      const avatar = document.createElement("img");
+      avatar.className = "last-visitor-avatar";
+      avatar.src = visitor.avatar_url;
+      avatar.alt = `Foto profil ${visitor.username || "pengguna"}`;
+      avatar.onerror = () => {
+        avatar.replaceWith(makeAvatarFallback(visitor.username));
+      };
+      row.appendChild(avatar);
+    } else {
+      row.appendChild(makeAvatarFallback(visitor.username));
+    }
+
+    const identity = document.createElement("div");
+    identity.className = "last-visitor-identity";
+    const username = document.createElement("strong");
+    username.textContent = visitor.username || "Pengguna";
+    identity.appendChild(username);
+
+    const badges = document.createElement("div");
+    badges.className = "last-visitor-badges";
+    if (visitor.is_verified) badges.insertAdjacentHTML("beforeend", '<span class="verified-badge" title="Akun terverifikasi">✓ Terverifikasi</span>');
+    if (visitor.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
+    identity.appendChild(badges);
+
+    const accessedAt = document.createElement("time");
+    accessedAt.dateTime = visitor.last_seen_at;
+    accessedAt.textContent = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(visitor.last_seen_at));
+    identity.appendChild(accessedAt);
+    row.appendChild(identity);
+
+    container.replaceChildren(row);
+  }
+
+  function makeAvatarFallback(name) {
+    const fallback = document.createElement("span");
+    fallback.className = "last-visitor-avatar last-visitor-avatar-fallback";
+    fallback.textContent = (name || "P").charAt(0).toUpperCase();
+    return fallback;
   }
 
   async function saveProfile(event) {

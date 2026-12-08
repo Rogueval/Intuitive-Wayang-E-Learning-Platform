@@ -2,6 +2,7 @@
   const config = window.SUPABASE_CONFIG || {};
   const configured = config.url && config.anonKey && !config.url.includes("YOUR_");
   let supabase = null;
+  let recordedSiteAccessUserId = null;
 
   function loadSupabase() {
     return new Promise((resolve, reject) => {
@@ -141,6 +142,18 @@
     }
   }
 
+  function recordSiteAccess(session) {
+    const userId = session?.user?.id;
+    if (!supabase || !userId || recordedSiteAccessUserId === userId) return;
+
+    recordedSiteAccessUserId = userId;
+    supabase.rpc("record_site_access").then(({ error }) => {
+      if (error) recordedSiteAccessUserId = null;
+    }).catch(() => {
+      recordedSiteAccessUserId = null;
+    });
+  }
+
   function addHeaderControls(session) {
     const nav = document.getElementById("nav");
     if (!nav) return;
@@ -180,6 +193,7 @@
       controls.querySelector(".auth-register").addEventListener("click", () => openModal("register"));
     }
 
+    recordSiteAccess(session);
     updateHomePrompt(Boolean(session));
   }
 

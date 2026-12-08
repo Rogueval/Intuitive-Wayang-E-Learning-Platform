@@ -40,6 +40,13 @@
           <section id="developer-panel" class="developer-panel" hidden>
             <h2>Developer Control</h2>
             <p>Berikan badge terverifikasi atau akses debug kepada anggota.</p>
+            <section class="debug-activity" aria-labelledby="last-visitor-title">
+              <div class="debug-activity-heading">
+                <h3 id="last-visitor-title">Pengunjung terakhir</h3>
+                <button id="refresh-last-visitor" type="button" aria-label="Muat ulang pengunjung terakhir" title="Muat ulang">↻</button>
+              </div>
+              <div id="last-visitor" class="last-visitor" aria-live="polite">Memuat aktivitas…</div>
+            </section>
             <form id="role-form">
               <label>Nama pengguna
                 <input id="role-name" type="text" required placeholder="Masukkan nama lengkap">

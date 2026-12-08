@@ -109,7 +109,8 @@ notify pgrst, 'reload schema';
 -- Verified and developer access roles.
 alter table public.profiles
   add column if not exists is_verified boolean not null default false,
-  add column if not exists debug_access boolean not null default false;
+  add column if not exists debug_access boolean not null default false,
+  add column if not exists is_developer boolean not null default false;
 
 drop function if exists public.set_member_roles(uuid, boolean, boolean);
 create or replace function public.set_member_roles(
@@ -125,16 +126,16 @@ as $$
 declare
   caller_profile record;
 begin
-  select full_name, is_verified, debug_access
+  select is_developer
   into caller_profile
   from public.profiles
   where id = auth.uid();
 
-  -- DEVkhrisna is the only account that can manage special access.
-  if caller_profile.full_name is distinct from 'DEVkhrisna' then
-    raise exception 'Only DEVkhrisna can manage special roles.';
+  if caller_profile.is_developer is distinct from true then
+    raise exception 'Developer access is required to manage special roles.';
   end;
 
+  perform set_config('app.allow_special_role_update', 'yes', true);
   update public.profiles
   set is_verified = target_verified,
       debug_access = target_debug_access,
@@ -158,10 +159,18 @@ security definer
 set search_path = public
 as $$
 begin
-  if session_user <> 'postgres' and auth.uid() is not null then
-    if new.is_verified is distinct from old.is_verified
-      or new.debug_access is distinct from old.debug_access then
-      raise exception 'Only the developer function can change special roles.';
+  if auth.uid() is not null
+    and current_setting('app.allow_special_role_update', true) is distinct from 'yes' then
+    if tg_op = 'INSERT' then
+      if new.is_verified or new.debug_access or new.is_developer then
+        raise exception 'Only the developer function can grant special roles.';
+      end if;
+    elsif tg_op = 'UPDATE' then
+      if new.is_verified is distinct from old.is_verified
+        or new.debug_access is distinct from old.debug_access
+        or new.is_developer is distinct from old.is_developer then
+        raise exception 'Only the developer function can change special roles.';
+      end if;
     end if;
   end if;
   return new;
@@ -170,12 +179,13 @@ $$;
 
 drop trigger if exists protect_special_roles_trigger on public.profiles;
 create trigger protect_special_roles_trigger
-before update on public.profiles
+before insert or update on public.profiles
 for each row execute function public.protect_special_roles();
 
 update public.profiles
 set debug_access = true,
     is_verified = true,
+    is_developer = true,
     updated_at = now()
 where lower(full_name) = lower('DEVkhrisna');
 
@@ -244,5 +254,67 @@ create policy "Users update post images" on storage.objects for update to authen
   with check (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Users delete post images" on storage.objects for delete to authenticated
   using (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create table if not exists public.site_activity (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  last_seen_at timestamptz not null default now()
+);
+
+alter table public.site_activity enable row level security;
+alter table public.site_activity force row level security;
+revoke all on public.site_activity from anon, authenticated;
+
+create or replace function public.record_site_access()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Sign-in is required to record site activity.';
+  end if;
+
+  insert into public.site_activity (user_id, last_seen_at)
+  values (auth.uid(), now())
+  on conflict (user_id) do update set last_seen_at = excluded.last_seen_at;
+end;
+$$;
+
+revoke all on function public.record_site_access() from public, anon;
+grant execute on function public.record_site_access() to authenticated;
+
+create or replace function public.get_last_site_access()
+returns table (
+  username text,
+  avatar_url text,
+  is_verified boolean,
+  debug_access boolean,
+  last_seen_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from public.profiles
+    where id = auth.uid() and is_developer = true
+  ) then
+    raise exception 'Developer access is required to view site activity.';
+  end if;
+
+  return query
+  select p.full_name, p.avatar_url, p.is_verified, p.debug_access, a.last_seen_at
+  from public.site_activity a
+  join public.profiles p on p.id = a.user_id
+  where a.user_id <> auth.uid()
+  order by a.last_seen_at desc
+  limit 1;
+end;
+$$;
+
+revoke all on function public.get_last_site_access() from public, anon;
+grant execute on function public.get_last_site_access() to authenticated;
 
 notify pgrst, 'reload schema';

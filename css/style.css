@@ -850,6 +850,96 @@ footer nav a {
   color: var(--gold2);
 }
 
+.debug-activity {
+  margin: 16px 0 20px;
+  padding: 14px;
+  border: 1px solid rgba(224, 172, 76, .35);
+  border-radius: 10px;
+  background: #21150f;
+}
+
+.debug-activity-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.debug-activity-heading h3 {
+  margin: 0;
+  color: var(--gold2);
+  font-size: 16px;
+}
+
+.debug-activity-heading button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold2);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.last-visitor-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.last-visitor-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: #6d3a1d;
+}
+
+.last-visitor-avatar-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--gold2);
+  font-size: 18px;
+}
+
+.last-visitor-identity {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.last-visitor-identity > strong {
+  color: var(--cream);
+}
+
+.last-visitor-identity > time {
+  color: #cdbd9e;
+  font-size: 12px;
+}
+
+.last-visitor-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.developer-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #89c5ee;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #173c59;
+  color: #d7efff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .developer-panel form {
   display: grid;
   gap: 10px;
