@@ -12,14 +12,71 @@
     <div id="site-header"></div>
 
     <main>
-      <div class="ph">
-        <a href="index.html">← Kembali ke Beranda</a>
-        <h1>Artikel</h1>
-        <div class="slot"><b>Segera hadir</b>Halaman ini belum diisi.</div>
+      <div class="forum-page">
+        <header class="forum-hero">
+          <div>
+            <p class="forum-eyebrow">Forum komunitas</p>
+            <h1>Artikel &amp; Diskusi Wayang</h1>
+            <p>Bagikan artikel, pertanyaan, dan cerita seputar wayang serta nilai Pancasila.</p>
+          </div>
+          <button id="new-post-button" class="forum-primary" type="button">+ Buat artikel</button>
+        </header>
+
+        <div class="forum-layout">
+          <aside class="forum-sidebar">
+            <h2>Topik</h2>
+            <button class="topic-filter active" type="button" data-topic="Semua">Semua diskusi</button>
+            <button class="topic-filter" type="button" data-topic="Wayang">Wayang</button>
+            <button class="topic-filter" type="button" data-topic="Pancasila">Pancasila</button>
+            <button class="topic-filter" type="button" data-topic="Pembelajaran">Pembelajaran</button>
+            <button class="topic-filter" type="button" data-topic="Pertunjukan">Pertunjukan</button>
+          </aside>
+
+          <section class="forum-feed" aria-live="polite">
+            <div class="forum-toolbar">
+              <p id="forum-count">Memuat diskusi…</p>
+              <select id="forum-sort" aria-label="Urutkan diskusi">
+                <option value="newest">Terbaru</option>
+                <option value="oldest">Terlama</option>
+              </select>
+            </div>
+            <div id="forum-posts"></div>
+          </section>
+        </div>
       </div>
     </main>
 
+    <dialog id="post-dialog" class="forum-dialog">
+      <form id="post-form" method="dialog">
+        <button class="forum-dialog-close" type="button" aria-label="Tutup">×</button>
+        <p class="forum-eyebrow">Diskusi baru</p>
+        <h2>Buat artikel</h2>
+        <label>Judul
+          <input id="post-title" type="text" required maxlength="120" placeholder="Tuliskan judul yang jelas">
+        </label>
+        <label>Topik
+          <select id="post-topic" required>
+            <option value="Wayang">Wayang</option>
+            <option value="Pancasila">Pancasila</option>
+            <option value="Pembelajaran">Pembelajaran</option>
+            <option value="Pertunjukan">Pertunjukan</option>
+          </select>
+        </label>
+        <label>Artikel
+          <textarea id="post-content" required rows="7" maxlength="5000" placeholder="Bagikan cerita, pengetahuan, atau pertanyaan Anda…"></textarea>
+        </label>
+        <p id="post-message" class="forum-message"></p>
+        <button id="post-submit" class="forum-primary" type="submit">Publikasikan</button>
+      </form>
+    </dialog>
+
+    <dialog id="post-detail-dialog" class="forum-dialog forum-detail-dialog">
+      <div id="post-detail"></div>
+    </dialog>
+
     <div id="site-footer"></div>
+    <script src="js/supabase-config.js"></script>
     <script src="js/site.js"></script>
+    <script src="js/forum.js"></script>
   </body>
 </html>

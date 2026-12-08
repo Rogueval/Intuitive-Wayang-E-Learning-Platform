@@ -47,6 +47,7 @@
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
+    link("artikel") +
     '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
     '<div class="menu">' + link("wayang") + link("wayang-ar") + "</div></div>" +

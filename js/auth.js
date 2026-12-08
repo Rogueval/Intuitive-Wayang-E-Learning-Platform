@@ -155,8 +155,20 @@
 
     if (session) {
       const displayName = session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Pengguna";
-      controls.innerHTML = `<span class="auth-user" title="${displayName}">${displayName}</span><button type="button" class="auth-logout">Keluar</button>`;
+      controls.innerHTML = `<a class="auth-profile" href="profile.html" title="Lihat profil ${displayName}"><span class="auth-avatar">${displayName.charAt(0).toUpperCase()}</span><span class="auth-user">${displayName}</span></a><button type="button" class="auth-logout">Keluar</button>`;
       controls.querySelector(".auth-logout").addEventListener("click", logout);
+
+      if (supabase) {
+        supabase.from("profiles").select("avatar_url").eq("id", session.user.id).maybeSingle().then(({ data }) => {
+          if (data?.avatar_url) {
+            const avatar = controls.querySelector(".auth-avatar");
+            avatar.textContent = "";
+            avatar.style.backgroundImage = `url("${data.avatar_url}")`;
+            avatar.style.backgroundSize = "cover";
+            avatar.style.backgroundPosition = "center";
+          }
+        });
+      }
     } else {
       controls.innerHTML = `<button type="button" class="auth-login">Masuk</button><button type="button" class="auth-register">Daftar</button>`;
       controls.querySelector(".auth-login").addEventListener("click", () => openModal("login"));
