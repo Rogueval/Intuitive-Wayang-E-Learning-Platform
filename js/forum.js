@@ -48,7 +48,7 @@
   async function loadPosts() {
     const { data, error } = await supabase
       .from("posts")
-      .select("id,title,topic,content,created_at,user_id,profiles(full_name,avatar_url,is_verified,debug_access)")
+      .select("id,title,topic,content,created_at,edited_at,edit_count,image_url,user_id,profiles(full_name,avatar_url,is_verified,debug_access)")
       .order("created_at", { ascending: document.getElementById("forum-sort")?.value !== "oldest" });
 
     if (error) throw error;
@@ -78,22 +78,40 @@
         ? `<img class="forum-avatar" src="${escapeHtml(profile.avatar_url)}" alt="${escapeHtml(name)}">`
         : `<span class="forum-avatar forum-avatar-text">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
 
+      const editedLabel = post.edit_count > 0 ? '<span class="edited-label">(diedit)</span>' : "";
+      const authorControls = session?.user.id === post.user_id
+        ? `<div class="forum-owner-actions">
+            ${post.edit_count === 0 ? `<button type="button" class="forum-edit-post" data-post-id="${post.id}">Edit</button>` : ""}
+            <button type="button" class="forum-delete-post" data-post-id="${post.id}">Hapus</button>
+          </div>`
+        : "";
+
       return `<article class="forum-post" data-post-id="${post.id}">
         ${avatar}
         <div class="forum-post-body">
-          <div class="forum-post-meta"><span>${escapeHtml(post.topic)}</span><time>${formatDate(post.created_at)}</time></div>
+          <div class="forum-post-meta"><span>${escapeHtml(post.topic)}</span><time>${formatDate(post.created_at)}</time>${editedLabel}</div>
           <h2>${escapeHtml(post.title)}</h2>
+          ${post.image_url ? `<img class="forum-post-image" src="${escapeHtml(post.image_url)}" alt="Gambar diskusi ${escapeHtml(post.title)}">` : ""}
           <p>${escapeHtml(post.content).replace(/\n/g, "<br>")}</p>
           <div class="forum-post-actions">
             <button type="button" class="forum-open-post" data-post-id="${post.id}">Lihat diskusi</button>
             <span>oleh <strong>${escapeHtml(name)}</strong>${profileBadges(profile)}</span>
           </div>
+          ${authorControls}
         </div>
       </article>`;
     }).join("");
 
     container.querySelectorAll(".forum-open-post").forEach((button) => {
       button.addEventListener("click", () => openPost(Number(button.dataset.postId)));
+    });
+
+    container.querySelectorAll(".forum-edit-post").forEach((button) => {
+      button.addEventListener("click", () => editPost(Number(button.dataset.postId)));
+    });
+
+    container.querySelectorAll(".forum-delete-post").forEach((button) => {
+      button.addEventListener("click", () => deletePost(Number(button.dataset.postId)));
     });
   }
 
@@ -113,6 +131,11 @@
         alert("Silakan masuk terlebih dahulu untuk membuat artikel.");
         return;
       }
+      const form = document.getElementById("post-form");
+      form.reset();
+      delete form.dataset.editPostId;
+      document.querySelector("#post-dialog h2").textContent = "Buat artikel";
+      document.getElementById("post-submit").textContent = "Publikasikan";
       document.getElementById("post-dialog").showModal();
     });
 
@@ -133,12 +156,63 @@
     submit.disabled = true;
     message.textContent = "Memublikasikan…";
 
-    const { error } = await supabase.from("posts").insert({
-      user_id: session.user.id,
-      title: document.getElementById("post-title").value.trim(),
-      topic: document.getElementById("post-topic").value,
-      content: document.getElementById("post-content").value.trim()
-    });
+    let imageUrl = null;
+    const imageFile = document.getElementById("post-image").files?.[0];
+
+    if (imageFile) {
+      if (imageFile.type !== "image/png") {
+        submit.disabled = false;
+        message.textContent = "Hanya file PNG yang diperbolehkan.";
+        return;
+      }
+      if (imageFile.size > 3 * 1024 * 1024) {
+        submit.disabled = false;
+        message.textContent = "Ukuran gambar maksimal 3 MB.";
+        return;
+      }
+
+      const imagePath = `${session.user.id}/${crypto.randomUUID()}.png`;
+      const { error: uploadError } = await supabase.storage
+        .from("post-images")
+        .upload(imagePath, imageFile, { contentType: "image/png", cacheControl: "3600" });
+
+      if (uploadError) {
+        submit.disabled = false;
+        message.textContent = uploadError.message;
+        return;
+      }
+
+      const { data: publicData } = supabase.storage.from("post-images").getPublicUrl(imagePath);
+      imageUrl = publicData.publicUrl;
+    }
+
+    const editPostId = event.currentTarget.dataset.editPostId;
+    if (editPostId && !imageFile) {
+      imageUrl = posts.find((item) => item.id === Number(editPostId))?.image_url || null;
+    }
+
+    let error = null;
+
+    if (editPostId) {
+      const { error: rpcError } = await supabase.rpc("edit_own_post", {
+        target_post_id: Number(editPostId),
+        target_title: document.getElementById("post-title").value.trim(),
+        target_topic: document.getElementById("post-topic").value,
+        target_content: document.getElementById("post-content").value.trim(),
+        target_image_url: imageUrl
+      });
+      error = rpcError;
+      delete event.currentTarget.dataset.editPostId;
+    } else {
+      const result = await supabase.from("posts").insert({
+        user_id: session.user.id,
+        title: document.getElementById("post-title").value.trim(),
+        topic: document.getElementById("post-topic").value,
+        content: document.getElementById("post-content").value.trim(),
+        image_url: imageUrl
+      });
+      error = result.error;
+    }
 
     submit.disabled = false;
 
@@ -148,7 +222,43 @@
     }
 
     event.currentTarget.reset();
+    document.querySelector("#post-dialog h2").textContent = "Buat artikel";
+    document.getElementById("post-submit").textContent = "Publikasikan";
+    delete document.getElementById("post-form").dataset.editPostId;
     document.getElementById("post-dialog").close();
+    await loadPosts();
+  }
+
+  async function editPost(postId) {
+    const post = posts.find((item) => item.id === postId);
+    if (!post || post.edit_count > 0) return;
+
+    document.getElementById("post-title").value = post.title;
+    document.getElementById("post-topic").value = post.topic;
+    document.getElementById("post-content").value = post.content;
+    document.querySelector("#post-dialog h2").textContent = "Edit artikel (1 kali)";
+    document.getElementById("post-submit").textContent = "Simpan perubahan";
+
+    const form = document.getElementById("post-form");
+    form.dataset.editPostId = String(postId);
+    document.getElementById("post-dialog").showModal();
+  }
+
+  async function deletePost(postId) {
+    if (!session) return;
+    if (!confirm("Hapus artikel ini secara permanen?")) return;
+
+    const { error } = await supabase
+      .from("posts")
+      .delete()
+      .eq("id", postId)
+      .eq("user_id", session.user.id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
     await loadPosts();
   }
 

@@ -14,7 +14,10 @@ create table if not exists public.posts (
   title text not null,
   topic text not null,
   content text not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  image_url text,
+  edited_at timestamptz,
+  edit_count integer not null default 0
 );
 
 create table if not exists public.comments (
@@ -175,5 +178,68 @@ set debug_access = true,
     is_verified = true,
     updated_at = now()
 where lower(full_name) = lower('DEVkhrisna');
+
+notify pgrst, 'reload schema';
+
+-- Post editing and PNG image support.
+alter table public.posts
+  add column if not exists image_url text,
+  add column if not exists edited_at timestamptz,
+  add column if not exists edit_count integer not null default 0;
+
+create or replace function public.edit_own_post(
+  target_post_id bigint,
+  target_title text,
+  target_topic text,
+  target_content text,
+  target_image_url text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.posts
+  set title = target_title,
+      topic = target_topic,
+      content = target_content,
+      image_url = target_image_url,
+      edited_at = now(),
+      edit_count = edit_count + 1
+  where id = target_post_id
+    and user_id = auth.uid()
+    and edit_count = 0;
+
+  if not found then
+    raise exception 'Post cannot be edited: it was not found, you are not the author, or it was already edited.';
+  end if;
+end;
+$$;
+
+revoke all on function public.edit_own_post(bigint, text, text, text, text) from public, anon;
+grant execute on function public.edit_own_post(bigint, text, text, text, text) to authenticated;
+
+drop policy if exists "Authors update posts" on public.posts;
+create policy "Authors update posts" on public.posts
+  for update using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+insert into storage.buckets (id, name, public)
+values ('post-images', 'post-images', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Post images are public" on storage.objects;
+drop policy if exists "Users upload post images" on storage.objects;
+drop policy if exists "Users update post images" on storage.objects;
+drop policy if exists "Users delete post images" on storage.objects;
+create policy "Post images are public" on storage.objects for select using (bucket_id = 'post-images');
+create policy "Users upload post images" on storage.objects for insert to authenticated
+  with check (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "Users update post images" on storage.objects for update to authenticated
+  using (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "Users delete post images" on storage.objects for delete to authenticated
+  using (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
 
 notify pgrst, 'reload schema';
