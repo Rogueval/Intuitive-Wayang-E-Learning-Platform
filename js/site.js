@@ -78,12 +78,32 @@
     '<label class="sr-only" for="q">Cari seluruh situs</label>' +
     '<input id="q" type="search" placeholder="Cari di situs…" aria-controls="search-suggestions" aria-autocomplete="list" aria-expanded="false">' +
     '<div id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Saran pencarian" hidden></div></form>' +
-    "</nav></div></header>";
+    "</nav>" +
+    '<time id="singapore-clock" class="singapore-clock" aria-label="Waktu Singapura" title="Waktu Singapura (SGT)">--:--:-- SGT</time>' +
+    "</div></header>";
 
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
 
   var header = document.getElementById("site-header");
   if (header) header.outerHTML = HEADER;
+
+  var singaporeClock = document.getElementById("singapore-clock");
+  if (singaporeClock) {
+    var singaporeTimeFormatter = new Intl.DateTimeFormat("en-SG", {
+      timeZone: "Asia/Singapore",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    });
+    function updateSingaporeClock() {
+      var now = new Date();
+      singaporeClock.textContent = singaporeTimeFormatter.format(now) + " SGT";
+      singaporeClock.dateTime = now.toISOString();
+    }
+    updateSingaporeClock();
+    window.setInterval(updateSingaporeClock, 1000);
+  }
 
   var footer = document.getElementById("site-footer");
   if (footer) footer.outerHTML = FOOTER;

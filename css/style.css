@@ -250,6 +250,14 @@ nav input {
   display: none;
 }
 
+.singapore-clock {
+  flex: 0 0 auto;
+  color: var(--gold2);
+  font: 600 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 :focus-visible {
   outline: 2px solid var(--gold2);
   outline-offset: 2px;
@@ -2037,6 +2045,10 @@ footer nav a {
     background: transparent;
   }
 
+  .singapore-clock {
+    margin-left: auto;
+  }
+
   .header-shortcuts a {
     padding: 9px 7px;
     font-size: 13px;
@@ -2109,12 +2121,21 @@ footer nav a {
 
 @media (max-width: 560px) {
   .bar {
-    gap: 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
     padding: 8px 12px;
   }
 
   .brand {
     gap: 6px;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .brand span {
+    min-width: 0;
   }
 
   .brand .brand-mark {
@@ -2131,12 +2152,30 @@ footer nav a {
     display: none;
   }
 
+  .singapore-clock {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    justify-self: end;
+  }
+
+  .header-shortcuts {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+  }
+
   .header-shortcuts a {
     padding: 8px 5px;
     font-size: 12px;
   }
 
   #burger {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    margin: 0;
     padding: 3px 8px;
     font-size: 20px;
   }
