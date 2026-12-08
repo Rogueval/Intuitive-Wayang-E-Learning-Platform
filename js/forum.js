@@ -24,6 +24,17 @@
     return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
   }
 
+  function setPublishProgress(value, label, state) {
+    const progress = document.getElementById("post-upload-progress");
+    const bar = document.getElementById("post-upload-bar");
+    progress.hidden = false;
+    progress.dataset.state = state || "working";
+    bar.value = value;
+    bar.setAttribute("aria-valuenow", String(value));
+    document.getElementById("post-upload-percent").textContent = `${value}%`;
+    document.getElementById("post-upload-label").textContent = label;
+  }
+
   async function initialize() {
     if (!config.url || !config.anonKey) return;
 
@@ -145,7 +156,9 @@
       delete form.dataset.editPostId;
       document.querySelector("#post-dialog h2").textContent = "Buat artikel";
       document.getElementById("post-submit").textContent = "Publikasikan";
+      document.getElementById("post-submit").disabled = false;
       document.getElementById("post-upload-progress").hidden = true;
+      document.getElementById("post-upload-progress").dataset.state = "working";
       document.getElementById("post-image-preview").hidden = true;
       document.getElementById("post-image-preview").removeAttribute("src");
       document.getElementById("post-message").textContent = "";
@@ -213,22 +226,23 @@
 
       request.upload.addEventListener("progress", (event) => {
         if (!event.lengthComputable) return;
-        const percent = Math.round((event.loaded / event.total) * 100);
+        const percent = Math.min(80, Math.round((event.loaded / event.total) * 80));
         progressBar.value = percent;
         progressPercent.textContent = `${percent}%`;
+        progressLabel.textContent = "Mengunggah gambar…";
       });
 
       request.addEventListener("load", () => {
         if (request.status >= 200 && request.status < 300) {
-          progressBar.value = 100;
-          progressPercent.textContent = "100%";
-          progressLabel.textContent = "Gambar berhasil diunggah";
+          progressBar.value = 80;
+          progressPercent.textContent = "80%";
+          progressLabel.textContent = "Gambar diunggah; menyimpan artikel…";
           resolve();
         } else {
-          let reason = `Upload gagal (HTTP ${request.status}).`;
+          let reason = `Supabase Storage menolak upload (HTTP ${request.status}).`;
           try {
             const response = JSON.parse(request.responseText);
-            reason = response.message || response.error || reason;
+            reason = response.message || response.error_description || response.error || reason;
           } catch (_) {
             if (request.responseText) reason = request.responseText;
           }
@@ -248,81 +262,76 @@
 
     const submit = document.getElementById("post-submit");
     const message = document.getElementById("post-message");
-    submit.disabled = true;
-    message.textContent = "Memublikasikan…";
-
-    let imageUrl = null;
+    const form = event.currentTarget;
     const imageFile = document.getElementById("post-image").files?.[0];
+    submit.disabled = true;
+    message.textContent = "";
+    setPublishProgress(0, imageFile ? "Memulai upload gambar…" : "Menyimpan artikel…", "working");
 
-    if (imageFile) {
-      if (imageFile.type !== "image/png" || !imageFile.name.toLowerCase().endsWith(".png")) {
-        submit.disabled = false;
-        message.textContent = "Hanya file PNG yang diperbolehkan.";
-        return;
-      }
-      if (imageFile.size > 3 * 1024 * 1024) {
-        submit.disabled = false;
-        message.textContent = "Ukuran gambar maksimal 3 MB.";
-        return;
-      }
-
-      const imagePath = `${session.user.id}/${crypto.randomUUID()}.png`;
-      try {
-        await uploadPostImage(imageFile, imagePath);
-      } catch (uploadError) {
-        submit.disabled = false;
-        document.getElementById("post-upload-label").textContent = "Upload gagal";
-        message.textContent = uploadError.message;
-        return;
-      }
-
-      const { data: publicData } = supabase.storage.from("post-images").getPublicUrl(imagePath);
-      imageUrl = publicData.publicUrl;
+    if (imageFile && (imageFile.type !== "image/png" || !imageFile.name.toLowerCase().endsWith(".png"))) {
+      submit.disabled = false;
+      setPublishProgress(0, "Upload gagal", "error");
+      message.textContent = "Pilih file PNG yang valid.";
+      return;
     }
-
-    const editPostId = event.currentTarget.dataset.editPostId;
-    if (editPostId && !imageFile) {
-      imageUrl = posts.find((item) => item.id === Number(editPostId))?.image_url || null;
-    }
-
-    let error = null;
-
-    if (editPostId) {
-      const { error: rpcError } = await supabase.rpc("edit_own_post", {
-        target_post_id: Number(editPostId),
-        target_title: document.getElementById("post-title").value.trim(),
-        target_topic: document.getElementById("post-topic").value,
-        target_content: document.getElementById("post-content").value.trim(),
-        target_image_url: imageUrl
-      });
-      error = rpcError;
-      delete event.currentTarget.dataset.editPostId;
-    } else {
-      const result = await supabase.from("posts").insert({
-        user_id: session.user.id,
-        title: document.getElementById("post-title").value.trim(),
-        topic: document.getElementById("post-topic").value,
-        content: document.getElementById("post-content").value.trim(),
-        image_url: imageUrl
-      });
-      error = result.error;
-    }
-
-    submit.disabled = false;
-
-    if (error) {
-      message.textContent = error.message;
+    if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+      submit.disabled = false;
+      setPublishProgress(0, "Upload gagal", "error");
+      message.textContent = "Ukuran PNG maksimal 3 MB.";
       return;
     }
 
-    event.currentTarget.reset();
-    document.querySelector("#post-dialog h2").textContent = "Buat artikel";
-    document.getElementById("post-submit").textContent = "Publikasikan";
-    delete document.getElementById("post-form").dataset.editPostId;
-    document.getElementById("post-dialog").close();
-    document.getElementById("post-upload-progress").hidden = true;
-    document.getElementById("post-image-preview").hidden = true;
-    await loadPosts();
+    const editPostId = form.dataset.editPostId;
+    let imageUrl = editPostId
+      ? posts.find((item) => item.id === Number(editPostId))?.image_url || null
+      : null;
+
+    try {
+      if (imageFile) {
+        const imagePath = `${session.user.id}/${crypto.randomUUID()}.png`;
+        await uploadPostImage(imageFile, imagePath);
+        imageUrl = supabase.storage.from("post-images").getPublicUrl(imagePath).data.publicUrl;
+      }
+
+      setPublishProgress(imageFile ? 84 : 35, "Menyimpan artikel ke forum…", "working");
+
+      if (editPostId) {
+        const { error } = await supabase.rpc("edit_own_post", {
+          target_post_id: Number(editPostId),
+          target_title: document.getElementById("post-title").value.trim(),
+          target_topic: document.getElementById("post-topic").value,
+          target_content: document.getElementById("post-content").value.trim(),
+          target_image_url: imageUrl
+        });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("posts").insert({
+          user_id: session.user.id,
+          title: document.getElementById("post-title").value.trim(),
+          topic: document.getElementById("post-topic").value,
+          content: document.getElementById("post-content").value.trim(),
+          image_url: imageUrl
+        });
+        if (error) throw error;
+      }
+
+      setPublishProgress(100, "Artikel berhasil dipublikasikan.", "success");
+      message.textContent = "Berhasil disimpan dan tampil di forum.";
+      submit.textContent = "Berhasil";
+      submit.disabled = true;
+      delete form.dataset.editPostId;
+      try {
+        await loadPosts();
+      } catch (refreshError) {
+        message.textContent = `Artikel tersimpan, tetapi daftar belum bisa diperbarui: ${refreshError.message}`;
+      }
+    } catch (error) {
+      const uploadLabel = document.getElementById("post-upload-label").textContent;
+      const failedAtUpload = uploadLabel.includes("Upload") || uploadLabel.includes("Mengunggah");
+      setPublishProgress(Number(document.getElementById("post-upload-bar").value) || 0, failedAtUpload ? "Upload gagal" : "Artikel gagal disimpan", "error");
+      message.textContent = `${error.message || "Terjadi kesalahan."} Periksa bucket post-images, izin Storage, dan kebijakan posts di Supabase.`;
+      submit.disabled = false;
+    }
   }
 
   async function editPost(postId) {
@@ -335,6 +344,7 @@
     document.getElementById("post-image").value = "";
     document.getElementById("post-message").textContent = "";
     document.getElementById("post-upload-progress").hidden = true;
+    document.getElementById("post-upload-progress").dataset.state = "working";
     const preview = document.getElementById("post-image-preview");
     if (post.image_url) {
       preview.src = post.image_url;
@@ -345,6 +355,7 @@
     }
     document.querySelector("#post-dialog h2").textContent = "Edit artikel (1 kali)";
     document.getElementById("post-submit").textContent = "Simpan perubahan";
+    document.getElementById("post-submit").disabled = false;
 
     const form = document.getElementById("post-form");
     form.dataset.editPostId = String(postId);
