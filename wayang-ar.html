@@ -95,6 +95,14 @@
                 <p class="background-remove-note">Untuk latar polos. Area serupa yang tertutup di dalam tokoh tetap dipertahankan.</p>
               </details>
               <img id="custom-wayang-preview" alt="Pratinjau wayang setelah latar diproses" hidden>
+              <canvas id="custom-rig-preview" class="custom-rig-preview" aria-label="Pratinjau dan titik sendi rig wayang" hidden></canvas>
+              <div id="custom-rig-controls" class="custom-rig-controls" hidden>
+                <p id="custom-rig-status" role="status" aria-live="polite"></p>
+                <label for="custom-rig-width">Lebar area lengan <output id="custom-rig-width-value">4%</output></label>
+                <input id="custom-rig-width" type="range" min="2" max="10" value="4">
+                <small>Seret titik bahu, siku, dan tangan pada pratinjau untuk memperbaiki perkiraan otomatis.</small>
+                <button id="apply-custom-rig" type="button">Terapkan rig</button>
+              </div>
               <p id="custom-wayang-status" role="status" aria-live="polite">Unggah satu gambar untuk menambahkannya sebagai slot kustom.</p>
             </section>
             <div class="go">
@@ -102,7 +110,7 @@
               <button id="goDebug">🧪 Mode debug</button>
             </div>
             <button class="lnk" id="goN">Tanpa kamera: gunakan sentuhan atau mouse</button>
-            <p class="how">Mode panggung memberi efek layar dan cahaya lilin. Mode debug menampilkan pratinjau kamera, wireframe tangan, dan status pelacakan. Genggam atau cubit untuk memegang wayang; miringkan tangan untuk memutarnya; ubah jarak dua tangan untuk mengatur skala. Balikkan telapak sambil menggenggam untuk membalik wayang. Wayang Pandawa memiliki lengan artikulasi. Gambar kustom memakai rig 2D satu lapis, sehingga bergerak, berputar, membesar, dan membalik sebagai satu puppet.</p>
+            <p class="how">Mode panggung memberi efek layar dan cahaya lilin. Mode debug menampilkan pratinjau kamera, wireframe tangan, dan status pelacakan. Genggam atau cubit untuk memegang wayang; miringkan tangan untuk memutarnya; ubah jarak dua tangan untuk mengatur skala. Balikkan telapak sambil menggenggam untuk membalik wayang. Wayang Pandawa memiliki lengan artikulasi. Wayang kustom mencoba mendeteksi lengan dari PNG transparan; periksa dan sesuaikan titik bahu, siku, dan tangan sebelum memakainya.</p>
           </div>
         </div>
       </section>
@@ -111,6 +119,7 @@
     <div id="site-footer"></div>
     <script src="js/site.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+    <script src="js/custom-wayang-rig.js"></script>
     <script src="js/wayang-ar.js"></script>
   </body>
 </html>
