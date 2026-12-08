@@ -383,35 +383,58 @@ insert into public.wayang_origins
 values
   ('wayang-golek-jawa-barat', 'Wayang Golek', 'Jawa Barat', 'Priangan', 'Jawa',
    'Wayang tiga dimensi dari kayu yang digerakkan dengan tuding. Berkembang kuat dalam tradisi Sunda; lakonnya antara lain mengambil kisah Ramayana dan Mahabharata.',
-   42.00, 69.00),
+   29.67, 67.34),
   ('wayang-kulit-betawi', 'Wayang Kulit Betawi', 'DKI Jakarta', 'Betawi', 'Jawa',
    'Tradisi wayang kulit masyarakat Betawi yang tumbuh dengan gaya tutur, musik, dan humor lokal serta berkembang berdampingan dengan ragam kesenian Betawi lainnya.',
-   44.00, 69.00),
+   28.20, 64.63),
   ('wayang-kulit-yogyakarta', 'Wayang Kulit Gagrag Yogyakarta', 'DI Yogyakarta', 'Yogyakarta', 'Jawa',
    'Gaya pakeliran wayang kulit yang tumbuh dalam tradisi Yogyakarta, dengan tata busana, gerak sabetan, dan iringan yang memiliki ciri tersendiri.',
-   49.00, 70.00),
+   34.97, 70.72),
   ('wayang-kulit-surakarta', 'Wayang Kulit Gagrag Surakarta', 'Jawa Tengah', 'Surakarta', 'Jawa',
    'Tradisi wayang kulit Surakarta dikenal melalui gaya pakeliran, iringan, dan tata gerak yang diwariskan serta dikembangkan oleh dalang dan masyarakat setempat.',
-   53.00, 69.00),
+   35.82, 69.84),
   ('wayang-klitik-jawa-timur', 'Wayang Klitik', 'Jawa Timur', 'Jawa Timur', 'Jawa',
    'Wayang berbentuk pipih dari kayu yang dimainkan dengan tuding. Ragam pertunjukannya berkembang di sejumlah daerah Jawa Timur dan memiliki repertoar lokal.',
-   58.00, 70.00),
+   39.54, 68.62),
   ('wayang-beber-pacitan', 'Wayang Beber Pacitan', 'Jawa Timur', 'Pacitan', 'Jawa',
    'Tradisi pertunjukan yang menyampaikan kisah melalui gambar-gambar pada lembaran panjang yang dibentangkan bergantian oleh dalang.',
-   59.00, 72.00),
+   36.38, 72.27),
   ('wayang-parwa-bali', 'Wayang Parwa', 'Bali', 'Bali', 'Bali',
    'Ragam wayang kulit Bali yang banyak membawakan episode dari epos Mahabharata dalam tradisi pertunjukan setempat.',
-   64.00, 72.00),
+   44.22, 73.08),
   ('wayang-kulit-palembang', 'Wayang Kulit Palembang', 'Sumatera Selatan', 'Palembang', 'Sumatera',
    'Tradisi wayang kulit di Palembang dengan perkembangan dan ciri pertunjukan yang berakar di Sumatera Selatan.',
-   22.00, 51.00),
+   24.17, 52.21),
   ('wayang-kulit-banjar', 'Wayang Kulit Banjar', 'Kalimantan Selatan', 'Banjar', 'Kalimantan',
    'Ragam wayang kulit masyarakat Banjar yang menggunakan unsur bahasa dan tradisi lokal dalam pementasannya.',
-   48.00, 42.00),
+   43.07, 53.53),
   ('wayang-sasak-lombok', 'Wayang Sasak', 'Nusa Tenggara Barat', 'Lombok', 'Nusa Tenggara',
    'Tradisi wayang kulit masyarakat Sasak di Lombok. Pertunjukan dan repertoarnya memperlihatkan pertemuan tradisi lokal dengan kisah-kisah yang berkembang di wilayah tersebut.',
-   68.00, 72.00)
+   46.35, 74.00)
 on conflict (slug) do nothing;
+
+-- Move the original sketch pins onto the Natural Earth map projection without
+-- replacing coordinates that a developer has already adjusted.
+update public.wayang_origins as origins
+set map_x = locations.new_x,
+    map_y = locations.new_y,
+    updated_at = now()
+from (
+  values
+    ('wayang-golek-jawa-barat', 42.00, 69.00, 29.67, 67.34),
+    ('wayang-kulit-betawi', 44.00, 69.00, 28.20, 64.63),
+    ('wayang-kulit-yogyakarta', 49.00, 70.00, 34.97, 70.72),
+    ('wayang-kulit-surakarta', 53.00, 69.00, 35.82, 69.84),
+    ('wayang-klitik-jawa-timur', 58.00, 70.00, 39.54, 68.62),
+    ('wayang-beber-pacitan', 59.00, 72.00, 36.38, 72.27),
+    ('wayang-parwa-bali', 64.00, 72.00, 44.22, 73.08),
+    ('wayang-kulit-palembang', 22.00, 51.00, 24.17, 52.21),
+    ('wayang-kulit-banjar', 48.00, 42.00, 43.07, 53.53),
+    ('wayang-sasak-lombok', 68.00, 72.00, 46.35, 74.00)
+) as locations(slug, old_x, old_y, new_x, new_y)
+where origins.slug = locations.slug
+  and origins.map_x = locations.old_x
+  and origins.map_y = locations.old_y;
 
 insert into storage.buckets (id, name, public, allowed_mime_types, file_size_limit)
 values (

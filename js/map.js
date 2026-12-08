@@ -1,6 +1,18 @@
 (function () {
   const config = window.SUPABASE_CONFIG || {};
   const svgNamespace = "http://www.w3.org/2000/svg";
+  const legacyPinCoordinates = {
+    "wayang-golek-jawa-barat": [42, 69, 29.67, 67.34],
+    "wayang-kulit-betawi": [44, 69, 28.20, 64.63],
+    "wayang-kulit-yogyakarta": [49, 70, 34.97, 70.72],
+    "wayang-kulit-surakarta": [53, 69, 35.82, 69.84],
+    "wayang-klitik-jawa-timur": [58, 70, 39.54, 68.62],
+    "wayang-beber-pacitan": [59, 72, 36.38, 72.27],
+    "wayang-parwa-bali": [64, 72, 44.22, 73.08],
+    "wayang-kulit-palembang": [22, 51, 24.17, 52.21],
+    "wayang-kulit-banjar": [48, 42, 43.07, 53.53],
+    "wayang-sasak-lombok": [68, 72, 46.35, 74]
+  };
   let supabase = null;
   let session = null;
   let canManageOrigins = false;
@@ -29,6 +41,19 @@
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
+  }
+
+  function getOriginCoordinates(origin) {
+    let mapX = Number(origin.map_x);
+    let mapY = Number(origin.map_y);
+    const legacy = legacyPinCoordinates[origin.slug];
+    if (legacy && mapX === legacy[0] && mapY === legacy[1]) {
+      mapX = legacy[2];
+      mapY = legacy[3];
+    }
+    const x = mapX * 10;
+    const y = mapY * 5;
+    return { mapX, mapY, x, y, actualX: x, actualY: y };
   }
 
   function safeImageUrl(value) {
@@ -114,12 +139,25 @@
   function renderMarkers() {
     const markerGroup = document.getElementById("wayang-map-markers");
     markerGroup.replaceChildren();
+    const positions = getMarkerPositions();
 
     origins.forEach((origin) => {
+      const position = positions.get(origin.id);
+      if (position.x !== position.actualX || position.y !== position.actualY) {
+        const connector = document.createElementNS(svgNamespace, "line");
+        connector.setAttribute("class", "origin-marker-connector");
+        connector.setAttribute("x1", String(position.actualX));
+        connector.setAttribute("y1", String(position.actualY));
+        connector.setAttribute("x2", String(position.x));
+        connector.setAttribute("y2", String(position.y));
+        connector.setAttribute("aria-hidden", "true");
+        markerGroup.appendChild(connector);
+      }
+
       const marker = document.createElementNS(svgNamespace, "g");
       marker.classList.add("origin-marker");
       if (origin.id === selectedOriginId) marker.classList.add("selected");
-      marker.setAttribute("transform", `translate(${Number(origin.map_x) * 10} ${Number(origin.map_y) * 5})`);
+      marker.setAttribute("transform", `translate(${position.x} ${position.y})`);
       marker.setAttribute("role", "button");
       marker.setAttribute("tabindex", "0");
       marker.setAttribute("aria-label", `${origin.wayang_name}, ${origin.region}, ${origin.province}`);
@@ -143,6 +181,59 @@
       });
       markerGroup.appendChild(marker);
     });
+  }
+
+  function getMarkerPositions() {
+    const points = origins.map((origin) => ({
+      origin,
+      ...getOriginCoordinates(origin)
+    }));
+    const positions = new Map();
+    const visited = new Set();
+    const nearbyDistance = 38;
+
+    points.forEach((point, index) => {
+      if (visited.has(index)) return;
+      const component = [];
+      const queue = [index];
+      visited.add(index);
+
+      while (queue.length) {
+        const currentIndex = queue.shift();
+        component.push(points[currentIndex]);
+        points.forEach((candidate, candidateIndex) => {
+          if (visited.has(candidateIndex)) return;
+          const current = points[currentIndex];
+          const distance = Math.hypot(candidate.actualX - current.actualX, candidate.actualY - current.actualY);
+          if (distance <= nearbyDistance) {
+            visited.add(candidateIndex);
+            queue.push(candidateIndex);
+          }
+        });
+      }
+
+      if (component.length === 1) {
+        const only = component[0];
+        positions.set(only.origin.id, { x: only.actualX, y: only.actualY, actualX: only.actualX, actualY: only.actualY });
+        return;
+      }
+
+      component.sort((a, b) => a.origin.wayang_name.localeCompare(b.origin.wayang_name, "id"));
+      const centerX = component.reduce((sum, item) => sum + item.actualX, 0) / component.length;
+      const centerY = component.reduce((sum, item) => sum + item.actualY, 0) / component.length;
+      const radius = Math.max(18, component.length * 7);
+      component.forEach((item, itemIndex) => {
+        const angle = itemIndex * (Math.PI * 2 / component.length);
+        positions.set(item.origin.id, {
+          x: centerX + Math.cos(angle) * radius,
+          y: centerY + Math.sin(angle) * radius,
+          actualX: item.actualX,
+          actualY: item.actualY
+        });
+      });
+    });
+
+    return positions;
   }
 
   function renderOriginList() {
@@ -276,14 +367,15 @@
   }
 
   function editOrigin(origin) {
+    const coordinates = getOriginCoordinates(origin);
     editingOriginId = origin.id;
     document.getElementById("origin-name").value = origin.wayang_name;
     document.getElementById("origin-province").value = origin.province;
     document.getElementById("origin-region").value = origin.region;
     document.getElementById("origin-island").value = origin.island;
     document.getElementById("origin-description").value = origin.description;
-    document.getElementById("origin-map-x").value = origin.map_x;
-    document.getElementById("origin-map-y").value = origin.map_y;
+    document.getElementById("origin-map-x").value = coordinates.mapX;
+    document.getElementById("origin-map-y").value = coordinates.mapY;
     document.getElementById("origin-image").value = "";
     document.getElementById("map-origin-submit").textContent = "Simpan perubahan";
     document.getElementById("map-origin-cancel").hidden = false;

@@ -911,20 +911,77 @@ footer nav a {
   margin: 8px 0 0;
   overflow: visible;
   border-radius: 10px;
-  background: radial-gradient(ellipse at 50% 45%, #38251a, #1a100b 76%);
+  background: #211a12;
+}
+
+.map-sea {
+  fill: #211a12;
+  stroke: rgba(224, 172, 76, .2);
+  stroke-width: 1;
+}
+
+.map-graticule {
+  fill: url(#map-graticule);
 }
 
 .map-islands path {
-  fill: #815b32;
-  stroke: #d3a452;
-  stroke-width: 2;
+  fill: url(#map-land-gradient);
+  stroke: #d7b16e;
+  stroke-width: 1.5;
   stroke-linejoin: round;
-  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .35));
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .35));
+}
+
+.map-region-labels text {
+  fill: #3b2a1a;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  opacity: .8;
+  paint-order: stroke;
+  stroke: rgba(243, 208, 138, .28);
+  stroke-width: .8px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-region-labels text:nth-child(2) {
+  fill: #f0d7a4;
+  stroke: #392514;
+  font-size: 12px;
+  opacity: .95;
+}
+
+.map-region-labels text:nth-child(5) {
+  font-size: 10px;
+  letter-spacing: .8px;
+}
+
+.map-region-labels text:nth-child(6) {
+  fill: #3b2a1a;
+  stroke: rgba(243, 208, 138, .28);
+  stroke-width: .8px;
+  text-anchor: middle;
+}
+
+.map-islands path:hover {
+  filter: brightness(1.08) drop-shadow(0 5px 5px rgba(0, 0, 0, .35));
 }
 
 .origin-marker {
   cursor: pointer;
   outline: none;
+}
+
+.origin-marker-connector {
+  stroke: #f3d08a;
+  stroke-opacity: .55;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 
 .origin-marker-ring {
