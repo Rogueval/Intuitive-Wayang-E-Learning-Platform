@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Peringkat XP - Forum E-Learning Wayang</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body data-page="peringkat">
+    <div id="site-header"></div>
+    <main class="forum-page ranking-page">
+      <header class="forum-hero">
+        <div>
+          <p class="forum-eyebrow">Apresiasi kontribusi komunitas</p>
+          <h1>Peringkat Wayang</h1>
+          <p>Kumpulkan XP lewat artikel berkualitas dan batch trivia bulanan. Peringkat dihitung otomatis dari kontribusi yang memenuhi aturan.</p>
+        </div>
+      </header>
+
+      <p id="ranking-status" class="members-status" role="status" aria-live="polite">Memuat peringkat...</p>
+
+      <section class="ranking-panel" aria-labelledby="ranking-list-title">
+        <div class="ranking-panel-heading">
+          <div>
+            <p class="forum-eyebrow">Leaderboard komunitas</p>
+            <h2 id="ranking-list-title">Peringkat anggota</h2>
+          </div>
+          <p>Diurutkan berdasarkan total XP. XP yang sama diurutkan menurut nama.</p>
+        </div>
+        <ol id="ranking-list" class="ranking-list"></ol>
+        <p id="ranking-empty" class="ranking-empty" hidden>Belum ada anggota yang terdaftar untuk ditampilkan.</p>
+      </section>
+
+      <section class="ranking-rules" aria-labelledby="ranking-rules-title">
+        <p class="forum-eyebrow">Panduan kontribusi</p>
+        <h2 id="ranking-rules-title">Cara naik level dan mendapatkan XP</h2>
+        <div class="ranking-tiers" aria-label="Batas XP tiap pangkat">
+          <article class="ranking-tier">
+            <span class="rank-badge rank-bronze">Bronze</span>
+            <p>0-199 XP</p>
+          </article>
+          <article class="ranking-tier">
+            <span class="rank-badge rank-silver">Silver</span>
+            <p>200-499 XP</p>
+          </article>
+          <article class="ranking-tier">
+            <span class="rank-badge rank-gold">Gold</span>
+            <p>500-999 XP</p>
+          </article>
+          <article class="ranking-tier">
+            <span class="rank-badge rank-platinum">Platinum</span>
+            <p>1.000+ XP (pangkat tertinggi)</p>
+          </article>
+        </div>
+        <ul class="ranking-rules-list">
+          <li><strong>Artikel berkualitas: +40 XP.</strong> Artikel harus publik, memiliki judul minimal 8 karakter dan isi minimal 300 karakter non-spasi. Maksimal dua artikel mendapat XP per bulan; artikel dengan judul dan isi duplikat dalam 90 hari tidak dihitung.</li>
+          <li><strong>Jawaban trivia benar: +5 XP.</strong> Hanya jawaban benar pertama untuk pertanyaan yang dibuat anggota lain. Jawaban salah, percobaan ulang, pertanyaan buatan sendiri, dan jawaban tamu tidak mendapat XP. Maksimal 10 jawaban ber-XP (50 XP) per bulan.</li>
+          <li>Mengedit artikel tidak memberi XP tambahan. XP artikel yang dihapus atau tidak lagi memenuhi syarat akan dibatalkan.</li>
+          <li>Komentar dan aktivitas lain yang tidak disebutkan di atas tidak memberi XP.</li>
+          <li>Total perolehan normal dibatasi maksimal 130 XP per bulan. XP bersifat kumulatif dan tidak reset; batch trivia baru tersedia setiap bulan.</li>
+        </ul>
+        <p class="ranking-fairness-note">XP dihitung oleh server. Membuat kiriman atau jawaban berulang tidak menambah XP di luar batas tersebut.</p>
+      </section>
+    </main>
+    <div id="site-footer"></div>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/ranking.js"></script>
+  </body>
+</html>

@@ -130,6 +130,50 @@ $$;
 revoke all on function public.get_member_level(uuid) from public;
 grant execute on function public.get_member_level(uuid) to anon, authenticated;
 
+create or replace function public.get_member_rankings()
+returns table (
+  rank_position bigint,
+  user_id uuid,
+  full_name text,
+  total_xp bigint,
+  tier text
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  with member_totals as (
+    select p.id as member_id,
+           p.full_name,
+           greatest(coalesce(sum(e.xp_delta), 0), 0)::bigint as total_xp
+    from public.profiles p
+    left join public.member_xp_events e on e.user_id = p.id
+    group by p.id, p.full_name
+  )
+  select row_number() over (
+           order by member_totals.total_xp desc,
+                    lower(coalesce(member_totals.full_name, '')),
+                    member_totals.member_id
+         ),
+         member_totals.member_id,
+         coalesce(member_totals.full_name, 'Pengguna'),
+         member_totals.total_xp,
+         case
+           when member_totals.total_xp >= 1000 then 'Platinum'
+           when member_totals.total_xp >= 500 then 'Gold'
+           when member_totals.total_xp >= 200 then 'Silver'
+           else 'Bronze'
+         end
+  from member_totals
+  order by member_totals.total_xp desc,
+           lower(coalesce(member_totals.full_name, '')),
+           member_totals.member_id;
+$$;
+
+revoke all on function public.get_member_rankings() from public;
+grant execute on function public.get_member_rankings() to anon, authenticated;
+
 create or replace function public.award_article_xp()
 returns trigger
 language plpgsql

@@ -2022,7 +2022,24 @@ footer nav a {
   background: var(--gold);
 }
 
-@media (max-width: 1000px) {
+@media (min-width: 1201px) {
+  #nav > a,
+  #nav .dd > button {
+    white-space: nowrap;
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  #nav .dd > button {
+    font-size: 13px;
+  }
+
+  #nav input {
+    width: 140px;
+  }
+}
+
+@media (max-width: 1200px) {
   .bar {
     gap: 8px;
   }
@@ -2046,7 +2063,7 @@ footer nav a {
   }
 
   .singapore-clock {
-    margin-left: auto;
+    margin-left: 0;
   }
 
   .header-shortcuts a {
@@ -2121,21 +2138,12 @@ footer nav a {
 
 @media (max-width: 560px) {
   .bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 8px;
+    gap: 6px;
     padding: 8px 12px;
   }
 
   .brand {
     gap: 6px;
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-  }
-
-  .brand span {
-    min-width: 0;
   }
 
   .brand .brand-mark {
@@ -2152,30 +2160,16 @@ footer nav a {
     display: none;
   }
 
-  .singapore-clock {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-    justify-self: end;
-  }
-
   .header-shortcuts {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-    margin: 0;
+    display: none;
   }
 
-  .header-shortcuts a {
-    padding: 8px 5px;
-    font-size: 12px;
+  .singapore-clock {
+    font-size: 11px;
   }
 
   #burger {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-    margin: 0;
+    margin-left: auto;
     padding: 3px 8px;
     font-size: 20px;
   }
@@ -2585,5 +2579,166 @@ footer nav a {
   .welcome-rule {
     animation: none;
     transition: none;
+  }
+}
+
+.ranking-panel,
+.ranking-rules {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid rgba(224, 172, 76, .35);
+  border-radius: 14px;
+  background: #24150f;
+}
+
+.ranking-panel-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ranking-panel-heading h2,
+.ranking-rules h2 {
+  margin: 3px 0 0;
+  color: var(--gold2);
+}
+
+.ranking-panel-heading > p {
+  margin: 0;
+  color: #cdbd9e;
+  font-size: 13px;
+  text-align: right;
+}
+
+.ranking-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(224, 172, 76, .2);
+  border-radius: 10px;
+  background: #1b100b;
+}
+
+.ranking-position {
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-member-link {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--cream);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ranking-member-link:hover {
+  color: var(--gold2);
+  text-decoration: underline;
+}
+
+.ranking-score {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 12px;
+}
+
+.ranking-score strong {
+  color: var(--cream);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ranking-empty,
+.ranking-fairness-note {
+  margin: 12px 0 0;
+  color: #cdbd9e;
+  font-size: 13px;
+}
+
+.ranking-tiers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.ranking-tier {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(224, 172, 76, .2);
+  border-radius: 10px;
+  background: #1b100b;
+}
+
+.ranking-tier p {
+  margin: 0;
+  color: #e9dab6;
+  font-size: 13px;
+}
+
+.ranking-rules-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  color: #e9dab6;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ranking-rules-list strong {
+  color: var(--gold2);
+}
+
+@media (max-width: 720px) {
+  .ranking-tiers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ranking-panel,
+  .ranking-rules {
+    padding: 16px;
+  }
+
+  .ranking-panel-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .ranking-panel-heading > p {
+    text-align: left;
+  }
+
+  .ranking-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ranking-score {
+    grid-column: 2;
+    justify-content: start;
+    flex-wrap: wrap;
   }
 }

@@ -36,6 +36,7 @@
     galeri: ["galeri.html", "Galeri"],
     "peta-wayang": ["peta-wayang.html", "Peta Wayang"],
     trivia: ["trivia.html", "Trivia Wayang"],
+    peringkat: ["ranking.html", "Peringkat"],
     anggota: ["anggota.html", "Anggota"],
     artikel: ["artikel.html", "Artikel"],
     kontak: ["kontak.html", "Kontak"]
@@ -69,7 +70,8 @@
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
     link("artikel") +
-    link("trivia") +
+    link("trivia", "Trivia") +
+    link("peringkat") +
     '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" || cur === "peta-wayang" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
     '<div class="menu">' + link("wayang") + link("wayang-ar") + link("peta-wayang") + "</div></div>" +
@@ -79,7 +81,7 @@
     '<input id="q" type="search" placeholder="Cari di situs…" aria-controls="search-suggestions" aria-autocomplete="list" aria-expanded="false">' +
     '<div id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Saran pencarian" hidden></div></form>' +
     "</nav>" +
-    '<time id="singapore-clock" class="singapore-clock" aria-label="Waktu Singapura" title="Waktu Singapura (SGT)">--:--:-- SGT</time>' +
+    '<time id="singapore-clock" class="singapore-clock" aria-label="Waktu Singapura" title="Waktu Singapura (SGT)">--:-- SGT</time>' +
     "</div></header>";
 
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
@@ -93,16 +95,15 @@
       timeZone: "Asia/Singapore",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit",
       hourCycle: "h23"
     });
     function updateSingaporeClock() {
       var now = new Date();
       singaporeClock.textContent = singaporeTimeFormatter.format(now) + " SGT";
       singaporeClock.dateTime = now.toISOString();
+      window.setTimeout(updateSingaporeClock, 60000 - (now.getTime() % 60000));
     }
     updateSingaporeClock();
-    window.setInterval(updateSingaporeClock, 1000);
   }
 
   var footer = document.getElementById("site-footer");
@@ -143,6 +144,7 @@
       galeri: ["galeri", "foto", "gambar", "koleksi"],
       "peta-wayang": ["peta wayang", "peta indonesia", "asal wayang", "wayang daerah", "daerah asal"],
       trivia: ["trivia", "kuis", "kuis wayang", "tebak wayang", "pertanyaan wayang"],
+      peringkat: ["peringkat", "level", "rank", "xp", "pangkat", "leaderboard"],
       anggota: ["anggota", "teman", "komunitas", "cari anggota"],
       artikel: ["artikel", "tulisan", "bacaan", "berita"],
       kontak: ["kontak", "hubungi", "kontak kami", "alamat", "pesan"]
@@ -155,6 +157,7 @@
       { label: "Wayang AR", description: "Coba pengalaman wayang interaktif", href: PAGES["wayang-ar"][0] },
       { label: "Peta Wayang Nusantara", description: "Jelajahi asal-usul wayang di Indonesia", href: PAGES["peta-wayang"][0] },
       { label: "Trivia Wayang", description: "Jawab kuis bulanan tentang wayang Nusantara", href: PAGES.trivia[0] },
+      { label: "Peringkat anggota", description: "Lihat level, XP, dan peringkat komunitas", href: PAGES.peringkat[0] },
       { label: "Anggota komunitas", description: "Temukan anggota dan kirim permintaan teman", href: PAGES.anggota[0] }
     ];
 
