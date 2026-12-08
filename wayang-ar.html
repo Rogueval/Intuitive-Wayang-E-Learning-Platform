@@ -67,12 +67,32 @@
               <p class="pair-story" id="relation" hidden></p>
             </div>
             <div id="grid"></div>
+            <section id="custom-wayang-tools" aria-label="Wayang kustom">
+              <label for="custom-wayang-file">Wayang kustom
+                <span>PNG transparan disarankan · PNG, WebP, atau JPEG · maks. 5 MB · tersimpan di perangkat ini</span>
+              </label>
+              <div class="custom-wayang-actions">
+                <input id="custom-wayang-file" type="file" accept="image/png,image/webp,image/jpeg,.png,.webp,.jpg,.jpeg">
+                <button id="remove-custom-wayang" type="button" hidden>Hapus kustom</button>
+              </div>
+              <label class="background-remove-toggle">
+                <input id="remove-background" type="checkbox" checked>
+                Hapus latar polos otomatis
+              </label>
+              <label class="background-tolerance-label" for="background-tolerance">
+                Toleransi warna <output id="background-tolerance-value">48</output>
+                <input id="background-tolerance" type="range" min="20" max="120" value="48">
+              </label>
+              <p class="background-remove-note">Paling baik untuk latar polos. Area warna serupa yang tertutup di dalam wayang tetap dipertahankan.</p>
+              <img id="custom-wayang-preview" alt="Pratinjau wayang setelah latar diproses" hidden>
+              <p id="custom-wayang-status" role="status" aria-live="polite">Unggah satu gambar untuk menambahkannya sebagai slot kustom.</p>
+            </section>
             <div class="go">
               <button id="goStage">🎭 Mode panggung</button>
               <button id="goDebug">🧪 Mode debug</button>
             </div>
             <button class="lnk" id="goN">Tanpa kamera: gunakan sentuhan atau mouse</button>
-            <p class="how">Mode panggung memberi efek layar dan cahaya lilin. Mode debug menampilkan pratinjau kamera, wireframe tangan, dan status pelacakan. Genggam atau cubit untuk memegang wayang; miringkan tangan untuk memutarnya. Balikkan telapak sambil menggenggam selama sekitar setengah detik untuk membalik wayang. Rentangkan jari tengah atau jari manis untuk menggerakkan lengan. Gunakan “Balik wayang” untuk membalik arah hadap secara manual.</p>
+            <p class="how">Mode panggung memberi efek layar dan cahaya lilin. Mode debug menampilkan pratinjau kamera, wireframe tangan, dan status pelacakan. Genggam atau cubit untuk memegang wayang; miringkan tangan untuk memutarnya; ubah jarak dua tangan untuk mengatur skala. Balikkan telapak sambil menggenggam untuk membalik wayang. Wayang Pandawa memiliki lengan artikulasi. Gambar kustom memakai rig 2D satu lapis, sehingga bergerak, berputar, membesar, dan membalik sebagai satu puppet.</p>
           </div>
         </div>
       </section>

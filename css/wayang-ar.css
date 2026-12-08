@@ -459,6 +459,130 @@
   text-align: center;
 }
 
+.wayang-ar-app .custom-wayang-thumb {
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: 5px;
+}
+
+.wayang-ar-app .custom-wayang-empty,
+.wayang-ar-app .custom-slot-empty {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  color: var(--gold2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.wayang-ar-app #custom-wayang-tools {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid rgba(224, 172, 76, .45);
+  border-radius: 10px;
+  background: rgba(27, 15, 10, .72);
+}
+
+.wayang-ar-app #custom-wayang-tools > label {
+  display: grid;
+  gap: 2px;
+  color: var(--gold2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.wayang-ar-app #custom-wayang-tools > label span,
+.wayang-ar-app #custom-wayang-status {
+  margin: 0;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 400;
+  opacity: .8;
+}
+
+.wayang-ar-app .background-remove-toggle,
+.wayang-ar-app .background-tolerance-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.wayang-ar-app .background-remove-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.wayang-ar-app .background-tolerance-label output {
+  min-width: 24px;
+  color: var(--gold2);
+  font-variant-numeric: tabular-nums;
+}
+
+.wayang-ar-app .background-remove-note {
+  margin: 0;
+  color: var(--fg);
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: .72;
+}
+
+.wayang-ar-app #background-tolerance {
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--gold);
+}
+
+.wayang-ar-app #custom-wayang-preview {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  border: 1px solid rgba(224, 172, 76, .35);
+  border-radius: 8px;
+  background-color: #251b17;
+  background-image: linear-gradient(45deg, #443a34 25%, transparent 25%), linear-gradient(-45deg, #443a34 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #443a34 75%), linear-gradient(-45deg, transparent 75%, #443a34 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.wayang-ar-app .custom-wayang-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.wayang-ar-app #custom-wayang-file {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.wayang-ar-app #remove-custom-wayang {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.wayang-ar-app .custom-tile .custom-wayang-thumb {
+  background: rgba(224, 172, 76, .08);
+}
+
+.wayang-ar-app .tile:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
 .wayang-ar-app .chip.on {
   box-shadow: 0 0 0 2px var(--gold);
 }
