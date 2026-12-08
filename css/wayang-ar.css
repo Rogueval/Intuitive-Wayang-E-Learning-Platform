@@ -104,47 +104,6 @@
   background: radial-gradient(circle at 50% 30%, #fff, rgba(255, 255, 255, 0.5) 38%, transparent 72%);
 }
 
-.wayang-ar-app .candle {
-  position: absolute;
-  bottom: 78px;
-  left: 7%;
-  z-index: 1;
-  display: none;
-  width: 18px;
-  height: 42px;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(90deg, #5a3920, #d6b174 48%, #5a3920);
-  box-shadow: 0 0 28px 8px rgba(244, 179, 73, 0.24);
-  pointer-events: none;
-}
-
-.wayang-ar-app .candle.right {
-  right: 7%;
-  left: auto;
-}
-
-.wayang-ar-app .candle i {
-  position: absolute;
-  top: -18px;
-  left: 6px;
-  width: 8px;
-  height: 16px;
-  border-radius: 50% 50% 40% 40%;
-  background: radial-gradient(ellipse at 50% 72%, #fff4bd 0 20%, #ffb638 50%, rgba(255, 129, 22, 0) 78%);
-  filter: drop-shadow(0 0 7px #ffae36);
-  animation: wayang-ar-flame 0.75s ease-in-out infinite alternate;
-}
-
-@keyframes wayang-ar-flame {
-  to {
-    transform: rotate(7deg) scale(0.86, 1.12);
-  }
-}
-
-.wayang-ar-app.th .candle {
-  display: block;
-}
-
 .wayang-ar-app .pp {
   position: absolute;
   top: 0;
@@ -207,7 +166,7 @@
 }
 
 .wayang-ar-app.th #stage {
-  background: radial-gradient(ellipse at 50% 38%, #fff, #e6e6e6 42%, #8f8f8f 100%);
+  background: radial-gradient(ellipse at 50% 38%, #f8c46b, #e99a37 42%, #8f4e17 100%);
   box-shadow: inset 0 0 0 8px #000, inset 0 0 110px rgba(0, 0, 0, 0.55);
 }
 
@@ -218,6 +177,7 @@
 
 .wayang-ar-app.th #lamp {
   display: block;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 218, 147, 0.34), rgba(255, 165, 63, 0.16) 38%, transparent 72%);
 }
 
 .wayang-ar-app.th video {
@@ -1007,10 +967,6 @@
     width: calc(58% - 24px);
     padding: 8px;
     font-size: 11px;
-  }
-
-  .wayang-ar-app .candle {
-    bottom: 72px;
   }
 }
 
