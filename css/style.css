@@ -1267,23 +1267,26 @@ footer nav a {
   background: #1b100b;
 }
 
-.member-profile-link {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  color: inherit;
-  text-decoration: none;
+.member-name-link {
+  text-decoration: underline;
+  text-decoration-color: rgba(224, 172, 76, .55);
+  text-underline-offset: 3px;
 }
 
-.member-profile-link:hover .member-name,
-.member-profile-link:focus-visible .member-name {
+.member-name-link:hover,
+.member-name-link:focus-visible {
   color: var(--gold2);
-  text-decoration: underline;
 }
 
 .member-profile-prompt {
   color: var(--gold);
   font-size: 11px;
+  text-underline-offset: 2px;
+}
+
+.member-profile-prompt:hover,
+.member-profile-prompt:focus-visible {
+  color: var(--gold2);
 }
 
 .member-avatar {

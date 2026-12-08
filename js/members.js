@@ -275,14 +275,22 @@
       avatar.appendChild(makeElement("span", "", initial(member.full_name)));
     }
 
-    const profileLink = makeElement("a", "member-profile-link");
-    profileLink.href = `profile.html?id=${encodeURIComponent(member.member_id)}`;
-    profileLink.append(
-      avatar,
-      makeElement("strong", "member-name", member.full_name || "Pengguna"),
-      makeElement("span", "member-profile-prompt", "Lihat profil")
-    );
-    card.appendChild(profileLink);
+    const memberId = member.member_id || member.id || member.user_id;
+    const name = member.full_name || "Pengguna";
+    card.appendChild(avatar);
+    if (!memberId) {
+      console.error("Profil anggota tidak memiliki ID sehingga tautan profil tidak dapat dibuat.");
+      card.appendChild(makeElement("strong", "member-name", name));
+      return card;
+    }
+
+    const profileUrl = `profile.html?id=${encodeURIComponent(memberId)}`;
+    const nameLink = makeElement("a", "member-name member-name-link", name);
+    nameLink.href = profileUrl;
+    nameLink.setAttribute("aria-label", `Lihat profil ${name}`);
+    const profileLink = makeElement("a", "member-profile-prompt", "Lihat profil");
+    profileLink.href = profileUrl;
+    card.append(nameLink, profileLink);
     return card;
   }
 

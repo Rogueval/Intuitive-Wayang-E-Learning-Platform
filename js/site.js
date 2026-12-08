@@ -64,14 +64,15 @@
   var HEADER =
     '<header><div class="bar">' +
     '<a class="brand" href="index.html">' + BRAND_MARK + '<span><b>Forum E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
-    '<nav class="header-shortcuts" aria-label="Navigasi cepat">' + link("beranda") + link("artikel") + '</nav>' +
+    '<nav class="header-shortcuts" aria-label="Navigasi cepat">' + link("beranda") + link("artikel") + link("trivia", "Trivia") + '</nav>' +
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
     link("artikel") +
-    '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" || cur === "peta-wayang" || cur === "trivia" ? " on" : "") + '" id="dd">' +
+    link("trivia") +
+    '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" || cur === "peta-wayang" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
-    '<div class="menu">' + link("wayang") + link("wayang-ar") + link("peta-wayang") + link("trivia") + "</div></div>" +
+    '<div class="menu">' + link("wayang") + link("wayang-ar") + link("peta-wayang") + "</div></div>" +
     link("anggota") +
     '<form id="sf" role="search" autocomplete="off">' +
     '<label class="sr-only" for="q">Cari seluruh situs</label>' +
