@@ -154,6 +154,22 @@
     });
   }
 
+  async function showSessionWelcome(session) {
+    if (!session?.user || typeof window.showWelcomeToast !== "function") return;
+    const welcomeKey = `welcomed_${session.user.id}_${session.user.last_sign_in_at || "session"}`;
+    if (sessionStorage.getItem(welcomeKey)) return;
+    sessionStorage.setItem(welcomeKey, "1");
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    const displayName = profile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Pengguna";
+    window.showWelcomeToast(displayName, false);
+  }
+
   function addHeaderControls(session) {
     const nav = document.getElementById("nav");
     if (!nav) return;
@@ -234,30 +250,18 @@
       supabase = client.createClient(config.url, config.anonKey);
       const { data } = await supabase.auth.getSession();
       addHeaderControls(data.session);
+      if (data.session) {
+        showSessionWelcome(data.session);
+      } else if (!sessionStorage.getItem("welcome_guest_shown") && typeof window.showWelcomeToast === "function") {
+        sessionStorage.setItem("welcome_guest_shown", "1");
+        window.showWelcomeToast("", true);
+      }
 
       supabase.auth.onAuthStateChange(async (event, session) => {
         addHeaderControls(session);
 
         if (event === "SIGNED_IN" && session?.user) {
-          const welcomeKey = `welcomed_${session.user.id}_${session.user.last_sign_in_at}`;
-          if (sessionStorage.getItem(welcomeKey)) return;
-          sessionStorage.setItem(welcomeKey, "1");
-
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("full_name")
-            .eq("id", session.user.id)
-            .maybeSingle();
-
-          const displayName =
-            profile?.full_name ||
-            session.user.user_metadata?.full_name ||
-            session.user.email?.split("@")[0] ||
-            "Pengguna";
-
-          if (typeof window.showWelcomeToast === "function") {
-            window.showWelcomeToast(displayName);
-          }
+          showSessionWelcome(session);
         }
       });
     } catch (error) {

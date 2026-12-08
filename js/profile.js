@@ -19,8 +19,9 @@
   }
 
   async function initialize() {
+    const profileName = document.getElementById("profile-name");
     if (!config.url || !config.anonKey) {
-      document.getElementById("profile-name").textContent = "Konfigurasi belum tersedia";
+      if (profileName) profileName.textContent = "Konfigurasi belum tersedia";
       return;
     }
 
@@ -31,66 +32,88 @@
       session = data.session;
 
       if (!session) {
-        document.getElementById("profile-name").textContent = "Silakan masuk";
-        document.getElementById("profile-email").textContent = "Anda harus login untuk melihat profil.";
-        document.getElementById("profile-form").hidden = true;
+        if (profileName) profileName.textContent = "Silakan masuk";
+        const profileEmail = document.getElementById("profile-email");
+        if (profileEmail) profileEmail.textContent = "Anda harus login untuk melihat profil.";
+        const profileForm = document.getElementById("profile-form");
+        if (profileForm) profileForm.hidden = true;
+        const postList = document.getElementById("profile-post-list");
+        if (postList) postList.textContent = "Masuk untuk melihat artikel yang Anda publikasikan.";
         return;
       }
 
       await loadProfile();
       await loadPosts();
 
-      document.getElementById("profile-form").addEventListener("submit", saveProfile);
-      document.getElementById("avatar-input").addEventListener("change", uploadAvatar);
-      document.getElementById("refresh-last-visitor").addEventListener("click", loadLastVisitor);
+      document.getElementById("profile-form")?.addEventListener("submit", saveProfile);
+      document.getElementById("avatar-input")?.addEventListener("change", uploadAvatar);
     } catch (error) {
-      document.getElementById("profile-name").textContent = "Gagal memuat profil";
-      document.getElementById("profile-message").textContent = error.message;
+      if (profileName) profileName.textContent = "Gagal memuat profil";
+      const message = document.getElementById("profile-message");
+      if (message) message.textContent = error.message;
     }
   }
 
   async function loadProfile() {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("profiles")
       .select("full_name,avatar_url,is_verified,debug_access,is_developer")
       .eq("id", session.user.id)
       .maybeSingle();
 
+    if (error && /is_developer|schema cache|column/i.test(error.message)) {
+      const fallback = await supabase
+        .from("profiles")
+        .select("full_name,avatar_url,is_verified,debug_access")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      data = fallback.data;
+      error = fallback.error;
+    }
+
     if (error) throw error;
 
     const name = data?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Pengguna";
-    document.getElementById("profile-name").textContent = name;
-    document.getElementById("profile-name-input").value = name;
-    document.getElementById("profile-email").textContent = session.user.email || "Email tidak tersedia";
+    const profileName = document.getElementById("profile-name");
+    if (profileName) profileName.textContent = name;
+    const profileNameInput = document.getElementById("profile-name-input");
+    if (profileNameInput) profileNameInput.value = name;
+    const profileEmail = document.getElementById("profile-email");
+    if (profileEmail) profileEmail.textContent = session.user.email || "Email tidak tersedia";
 
     const heading = document.querySelector(".profile-heading");
-    heading.querySelector(".profile-badges")?.remove();
-    const badges = document.createElement("div");
-    badges.className = "profile-badges";
-    if (data?.is_verified) badges.insertAdjacentHTML("beforeend", '<span class="verified-badge" title="Akun terverifikasi">✓ Terverifikasi</span>');
-    if (data?.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
-    if (data?.is_developer) badges.insertAdjacentHTML("beforeend", '<span class="developer-badge" title="Developer">Developer</span>');
-    heading.appendChild(badges);
+    if (heading) {
+      heading.querySelector(".profile-badges")?.remove();
+      const badges = document.createElement("div");
+      badges.className = "profile-badges";
+      if (data?.is_verified) badges.insertAdjacentHTML("beforeend", '<span class="verified-badge" title="Akun terverifikasi">✓ Terverifikasi</span>');
+      if (data?.debug_access) badges.insertAdjacentHTML("beforeend", '<span class="debug-badge" title="Akses debug">⚙ Debug</span>');
+      if (data?.is_developer) badges.insertAdjacentHTML("beforeend", '<span class="developer-badge" title="Developer">Developer</span>');
+      heading.appendChild(badges);
+    }
 
     const developerPanel = document.getElementById("developer-panel");
-    developerPanel.hidden = data?.is_developer !== true;
-    if (!developerPanel.hidden) {
+    if (developerPanel) developerPanel.hidden = data?.is_developer !== true;
+    if (developerPanel && !developerPanel.hidden) {
       const roleForm = document.getElementById("role-form");
-      if (!roleForm.dataset.bound) {
+      if (roleForm && !roleForm.dataset.bound) {
         roleForm.addEventListener("submit", saveMemberRoles);
         roleForm.dataset.bound = "true";
       }
+      document.getElementById("refresh-last-visitor")?.addEventListener("click", loadLastVisitor);
       await loadLastVisitor();
     }
 
     const fallback = document.getElementById("profile-avatar-fallback");
-    fallback.textContent = name.charAt(0).toUpperCase();
+    if (fallback) fallback.textContent = name.charAt(0).toUpperCase();
 
     if (data?.avatar_url) {
       const image = document.getElementById("profile-avatar");
-      image.src = data.avatar_url;
-      image.hidden = false;
-      fallback.hidden = true;
+      if (image) {
+        image.src = data.avatar_url;
+        image.hidden = false;
+        if (fallback) fallback.hidden = true;
+      }
     }
   }
 

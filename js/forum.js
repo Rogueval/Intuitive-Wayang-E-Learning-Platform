@@ -429,6 +429,10 @@
       button.addEventListener("click", () => showReplyForm(button, postId));
     });
 
+    detail.querySelectorAll(".forum-delete-comment").forEach((button) => {
+      button.addEventListener("click", () => deleteComment(Number(button.dataset.commentId), postId));
+    });
+
     const detailDialog = document.getElementById("post-detail-dialog");
     if (!detailDialog.open) detailDialog.showModal();
   }
@@ -444,14 +448,34 @@
         : `<span>${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
 
       const children = comments.filter((item) => item.parent_id === comment.id).map((child) => renderNode(child, depth + 1)).join("");
+      const ownerActions = session?.user.id === comment.user_id
+        ? `<button type="button" class="forum-delete-comment" data-comment-id="${comment.id}">Hapus</button>`
+        : "";
       return `<div class="forum-comment" style="margin-left:${Math.min(depth, 3) * 24}px">
         <div class="forum-comment-avatar">${avatar}</div>
-        <div class="forum-comment-body"><p class="forum-comment-meta"><strong>${escapeHtml(name)}</strong>${profileBadges(profile)} · ${formatDate(comment.created_at)}</p><p>${escapeHtml(comment.content).replace(/\n/g, "<br>")}</p>${session ? `<button type="button" class="forum-reply-button" data-comment-id="${comment.id}">Balas</button>` : ""}</div>
+        <div class="forum-comment-body"><p class="forum-comment-meta"><strong>${escapeHtml(name)}</strong>${profileBadges(profile)} · ${formatDate(comment.created_at)}</p><p>${escapeHtml(comment.content).replace(/\n/g, "<br>")}</p><div class="forum-comment-actions">${session ? `<button type="button" class="forum-reply-button" data-comment-id="${comment.id}">Balas</button>` : ""}${ownerActions}</div></div>
         ${children}
       </div>`;
     }
 
     return comments.filter((comment) => !comment.parent_id).map((comment) => renderNode(comment, 0)).join("");
+  }
+
+  async function deleteComment(commentId, postId) {
+    if (!session || !confirm("Hapus tanggapan ini? Balasan di dalamnya juga akan dihapus.")) return;
+
+    const { error } = await supabase
+      .from("comments")
+      .delete()
+      .eq("id", commentId)
+      .eq("user_id", session.user.id);
+
+    if (error) {
+      alert(`Tanggapan tidak dapat dihapus: ${error.message}`);
+      return;
+    }
+
+    await openPost(postId);
   }
 
   function showReplyForm(button, postId) {

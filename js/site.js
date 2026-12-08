@@ -135,43 +135,47 @@
     });
   }
    
-window.showWelcomeToast = function (name) {
-    var cleanName = String(name || "Pengguna").trim();
-    var existing = document.querySelector(".welcome-toast");
+  window.showWelcomeToast = function (name, isGuest) {
+    var existing = document.querySelector(".welcome-overlay");
     if (existing) existing.remove();
 
-    var toast = document.createElement("div");
-    toast.className = "welcome-toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
+    var hour = new Date().getHours();
+    var greeting = hour >= 5 && hour < 11
+      ? "Selamat pagi"
+      : hour >= 11 && hour < 15
+        ? "Selamat siang"
+        : hour >= 15 && hour < 18
+          ? "Selamat sore"
+          : "Selamat malam";
 
-    var span = document.createElement("span");
-    span.appendChild(document.createTextNode("Selamat datang "));
+    var overlay = document.createElement("div");
+    overlay.className = "welcome-overlay";
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-live", "polite");
+    overlay.innerHTML = '<div class="welcome-backdrop"></div><section class="welcome-card"><div class="welcome-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M32 13c-7 11-15 18-15 29a15 15 0 0 0 30 0c0-11-8-18-15-29z"/><path d="M25 42c2 5 6 7 11 6"/></svg></div><p class="welcome-kicker">Forum E-Learning Wayang</p><h2 class="welcome-title"></h2><p class="welcome-subtitle"></p><span class="welcome-rule" aria-hidden="true"></span></section>';
 
-    var strong = document.createElement("strong");
-    strong.textContent = cleanName;
-    span.appendChild(strong);
-    span.appendChild(document.createTextNode("!"));
+    var title = overlay.querySelector(".welcome-title");
+    var subtitle = overlay.querySelector(".welcome-subtitle");
+    title.textContent = isGuest ? greeting : `${greeting}, ${String(name || "Pengguna").trim()}`;
+    subtitle.textContent = isGuest
+      ? "Selamat datang di ruang belajar dan berbagi budaya wayang."
+      : "Senang melihat Anda kembali di forum.";
 
-    toast.appendChild(span);
-    document.body.appendChild(toast);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function () { overlay.classList.add("show"); });
 
-    requestAnimationFrame(function () {
-      toast.classList.add("show");
-    });
+    var closeTimer = setTimeout(function () {
+      overlay.classList.remove("show");
+      setTimeout(function () { overlay.remove(); }, 500);
+    }, 3600);
 
-    setTimeout(function () {
-      toast.classList.remove("show");
-      setTimeout(function () {
-        toast.remove();
-      }, 250);
-    }, 3500);
+    overlay.addEventListener("click", function () {
+      clearTimeout(closeTimer);
+      overlay.classList.remove("show");
+      setTimeout(function () { overlay.remove(); }, 500);
+    }, { once: true });
   };
 
-  var configScript = document.createElement("script");
-  configScript.src = "js/supabase-config.js";
-
-   
   var configScript = document.createElement("script");
   configScript.src = "js/supabase-config.js";
   configScript.onload = function () {
