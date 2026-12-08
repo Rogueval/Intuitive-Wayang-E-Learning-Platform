@@ -43,7 +43,7 @@
 
   var HEADER =
     '<header><div class="bar">' +
-    '<a class="brand" href="index.html"><svg><use href="#garuda"/></svg><span><b>Pancasila Jaya</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
+    '<a class="brand" href="index.html"><svg><use href="#garuda"/></svg><span><b>E-Learning Wayang</b><small>Dalam Budaya, Untuk Indonesia</small></span></a>' +
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
@@ -86,19 +86,40 @@
   }
 
   if (searchForm) {
+    var input = document.getElementById("q");
+    var searchAliases = {
+      beranda: ["beranda", "beranda utama", "home", "utama", "pancasila jaya"],
+      tentang: ["tentang", "pancasila", "nilai pancasila", "sejarah pancasila"],
+      wayang: ["wayang", "wayang kulit", "pandawa", "mahabharata", "sejarah wayang", "tokoh wayang"],
+      "wayang-ar": ["wayang ar", "ar", "augmented reality", "realitas tertambah", "kamera", "try ar", "coba ar"],
+      galeri: ["galeri", "foto", "gambar", "koleksi"],
+      artikel: ["artikel", "tulisan", "bacaan", "berita"],
+      kontak: ["kontak", "hubungi", "kontak kami", "alamat", "pesan"]
+    };
+
+    function findPage(term) {
+      var normalized = term.toLowerCase().trim()
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .replace(/\s+/g, " ");
+
+      if (!normalized) return null;
+
+      var keys = Object.keys(PAGES);
+      for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        var candidates = [PAGES[key][0], PAGES[key][1], key].concat(searchAliases[key] || []);
+        for (var j = 0; j < candidates.length; j++) {
+          var candidate = candidates[j].toLowerCase();
+          if (candidate.indexOf(normalized) !== -1 || normalized.indexOf(candidate) !== -1) return key;
+        }
+      }
+
+      return null;
+    }
+
     searchForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      var input = document.getElementById("q");
-      var term = input.value.trim().toLowerCase();
-
-      if (!term) return;
-
-      var hit = null;
-      if (term.indexOf("pancasila") > -1) hit = "tentang";
-
-      Object.keys(PAGES).forEach(function (key) {
-        if (!hit && PAGES[key][1].toLowerCase().indexOf(term) > -1) hit = key;
-      });
+      var hit = findPage(input.value);
 
       if (hit) {
         window.location.href = PAGES[hit][0];
@@ -106,6 +127,10 @@
         input.value = "";
         input.placeholder = "Tidak ditemukan";
       }
+    });
+
+    input.addEventListener("input", function () {
+      if (input.placeholder === "Tidak ditemukan") input.placeholder = "Cari di sini…";
     });
   }
 })();
