@@ -171,12 +171,12 @@
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("full_name")
+      .select("full_name,avatar_url")
       .eq("id", session.user.id)
       .maybeSingle();
 
     const displayName = profile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Pengguna";
-    window.showWelcomeToast(displayName, false);
+    window.showWelcomeToast(displayName, false, profile?.avatar_url);
   }
 
   function addHeaderControls(session) {

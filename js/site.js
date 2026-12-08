@@ -286,7 +286,17 @@
     });
   }
    
-  window.showWelcomeToast = function (name, isGuest) {
+  function safeWelcomeAvatarUrl(value) {
+    if (!value) return null;
+    try {
+      var url = new URL(value, window.location.href);
+      return url.protocol === "https:" || url.origin === window.location.origin ? url.href : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  window.showWelcomeToast = function (name, isGuest, avatarUrl) {
     var existing = document.querySelector(".welcome-overlay");
     if (existing) existing.remove();
 
@@ -311,6 +321,29 @@
     subtitle.textContent = isGuest
       ? "Selamat datang di ruang belajar dan berbagi budaya wayang."
       : "Senang melihat Anda kembali di forum.";
+
+    if (!isGuest) {
+      var emblem = overlay.querySelector(".welcome-emblem");
+      var initial = String(name || "Pengguna").trim().charAt(0).toLocaleUpperCase("id-ID") || "P";
+      var showInitial = function () {
+        var fallback = document.createElement("span");
+        fallback.textContent = initial;
+        emblem.replaceChildren(fallback);
+      };
+      var safeAvatarUrl = safeWelcomeAvatarUrl(avatarUrl);
+
+      emblem.classList.add("welcome-user-avatar");
+      emblem.replaceChildren();
+      if (safeAvatarUrl) {
+        var image = document.createElement("img");
+        image.src = safeAvatarUrl;
+        image.alt = "";
+        image.addEventListener("error", showInitial, { once: true });
+        emblem.appendChild(image);
+      } else {
+        showInitial();
+      }
+    }
 
     document.body.appendChild(overlay);
     requestAnimationFrame(function () { overlay.classList.add("show"); });

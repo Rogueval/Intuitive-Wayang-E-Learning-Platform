@@ -2444,6 +2444,23 @@ footer nav a {
   animation: welcome-emblem-arrive .8s cubic-bezier(.2, .8, .2, 1) both;
 }
 
+.welcome-user-avatar {
+  overflow: hidden;
+  background: #4a2b1b;
+}
+
+.welcome-user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.welcome-user-avatar span {
+  color: var(--gold2);
+  font-size: 30px;
+  font-weight: 700;
+}
+
 .welcome-emblem svg {
   width: 39px;
   height: 39px;
