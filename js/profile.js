@@ -80,8 +80,7 @@
 
     const { error } = await supabase
       .from("profiles")
-      .update({ full_name: name, updated_at: new Date().toISOString() })
-      .eq("id", session.user.id);
+      .upsert({ id: session.user.id, full_name: name, updated_at: new Date().toISOString() }, { onConflict: "id" });
 
     if (error) {
       message.textContent = error.message;
@@ -122,8 +121,7 @@
 
     const { error: profileError } = await supabase
       .from("profiles")
-      .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
-      .eq("id", session.user.id);
+      .upsert({ id: session.user.id, avatar_url: avatarUrl, updated_at: new Date().toISOString() }, { onConflict: "id" });
 
     if (profileError) {
       message.textContent = profileError.message;

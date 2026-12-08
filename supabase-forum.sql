@@ -1,4 +1,4 @@
--- kodingan untuk postgress sql di supabase 
+-- kodingan untuk postgress sql di supabase
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -30,14 +30,33 @@ alter table public.profiles enable row level security;
 alter table public.posts enable row level security;
 alter table public.comments enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles to anon, authenticated;
+grant select, insert, delete on public.posts to anon, authenticated;
+grant select, insert, delete on public.comments to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+alter table public.posts force row level security;
+alter table public.comments force row level security;
+
+-- Recreate policies safely every time.
+drop policy if exists "Profiles are public" on public.profiles;
+drop policy if exists "Users insert their own profile" on public.profiles;
+drop policy if exists "Users update their own profile" on public.profiles;
 create policy "Profiles are public" on public.profiles for select using (true);
 create policy "Users insert their own profile" on public.profiles for insert with check (auth.uid() = id);
-create policy "Users update their own profile" on public.profiles for update using (auth.uid() = id);
+create policy "Users update their own profile" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
 
+drop policy if exists "Posts are public" on public.posts;
+drop policy if exists "Authenticated users create posts" on public.posts;
+drop policy if exists "Authors delete posts" on public.posts;
 create policy "Posts are public" on public.posts for select using (true);
 create policy "Authenticated users create posts" on public.posts for insert with check (auth.uid() = user_id);
 create policy "Authors delete posts" on public.posts for delete using (auth.uid() = user_id);
 
+drop policy if exists "Comments are public" on public.comments;
+drop policy if exists "Authenticated users create comments" on public.comments;
+drop policy if exists "Authors delete comments" on public.comments;
 create policy "Comments are public" on public.comments for select using (true);
 create policy "Authenticated users create comments" on public.comments for insert with check (auth.uid() = user_id);
 create policy "Authors delete comments" on public.comments for delete using (auth.uid() = user_id);
@@ -46,10 +65,18 @@ insert into storage.buckets (id, name, public)
 values ('avatars', 'avatars', true)
 on conflict (id) do update set public = true;
 
+drop policy if exists "Avatars are public" on storage.objects;
+drop policy if exists "Users upload avatars" on storage.objects;
+drop policy if exists "Users update avatars" on storage.objects;
+drop policy if exists "Users delete avatars" on storage.objects;
 create policy "Avatars are public" on storage.objects for select using (bucket_id = 'avatars');
-create policy "Users upload avatars" on storage.objects for insert to authenticated with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "Users update avatars" on storage.objects for update to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "Users delete avatars" on storage.objects for delete to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "Users upload avatars" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "Users update avatars" on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "Users delete avatars" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -62,9 +89,16 @@ begin
 end;
 $$;
 
+-- Backfill existing accounts and create missing profiles.
 insert into public.profiles (id, full_name)
 select id, coalesce(raw_user_meta_data->>'full_name', split_part(email, '@', 1))
 from auth.users
 on conflict (id) do nothing;
 
 drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_user();
+
+-- Tell the Supabase API to reload the table list immediately.
+notify pgrst, 'reload schema';

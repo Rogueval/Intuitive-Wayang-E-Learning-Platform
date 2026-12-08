@@ -159,7 +159,12 @@
       controls.querySelector(".auth-logout").addEventListener("click", logout);
 
       if (supabase) {
-        supabase.from("profiles").select("avatar_url").eq("id", session.user.id).maybeSingle().then(({ data }) => {
+        supabase.from("profiles").upsert(
+          { id: session.user.id, full_name: displayName },
+          { onConflict: "id", ignoreDuplicates: true }
+        ).then(() => {
+          return supabase.from("profiles").select("avatar_url").eq("id", session.user.id).maybeSingle();
+        }).then(({ data }) => {
           if (data?.avatar_url) {
             const avatar = controls.querySelector(".auth-avatar");
             avatar.textContent = "";
