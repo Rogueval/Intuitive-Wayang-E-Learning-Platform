@@ -225,9 +225,12 @@ create policy "Authors update posts" on public.posts
   for update using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
-insert into storage.buckets (id, name, public)
-values ('post-images', 'post-images', true)
-on conflict (id) do update set public = true;
+insert into storage.buckets (id, name, public, allowed_mime_types, file_size_limit)
+values ('post-images', 'post-images', true, array['image/png']::text[], 3145728)
+on conflict (id) do update set
+  public = true,
+  allowed_mime_types = array['image/png']::text[],
+  file_size_limit = 3145728;
 
 drop policy if exists "Post images are public" on storage.objects;
 drop policy if exists "Users upload post images" on storage.objects;

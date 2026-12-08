@@ -1,22 +1,10 @@
 (function () {
   const config = window.SUPABASE_CONFIG || {};
-  let supabase = null;
   let slideIndex = 0;
   let timer = null;
 
   function escapeHtml(value) {
     return String(value || "").replace(/[&<>'"]/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;" }[char]));
-  }
-
-  function loadClient() {
-    return new Promise((resolve, reject) => {
-      if (window.supabase) return resolve(window.supabase);
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
-      script.onload = () => resolve(window.supabase);
-      script.onerror = () => reject(new Error("Supabase tidak dapat dimuat."));
-      document.head.appendChild(script);
-    });
   }
 
   function formatDate(value) {
@@ -46,15 +34,17 @@
     if (!container || !config.url || !config.anonKey) return;
 
     try {
-      const client = await loadClient();
-      supabase = client.createClient(config.url, config.anonKey);
-      const { data, error } = await supabase
-        .from("posts")
-        .select("id,title,topic,content,created_at,image_url,edited_at,edit_count,user_id,profiles(full_name,avatar_url,is_verified)")
-        .order("created_at", { ascending: false })
-        .limit(8);
+      const query = new URLSearchParams({
+        select: "id,title,topic,content,created_at,image_url,edited_at,edit_count,user_id,profiles(full_name,avatar_url,is_verified)",
+        order: "created_at.desc",
+        limit: "8"
+      });
+      const response = await fetch(`${config.url.replace(/\/$/, "")}/rest/v1/posts?${query}`, {
+        headers: { apikey: config.anonKey }
+      });
+      const data = await response.json();
 
-      if (error) throw error;
+      if (!response.ok) throw new Error(data.message || data.error || "Gagal memuat artikel komunitas.");
       if (!data?.length) {
         container.innerHTML = `<p class="forum-empty-comment">Belum ada artikel komunitas.</p>`;
         return;
@@ -82,6 +72,15 @@
           </div>
         </article>`;
       }).join("") + `<div class="home-forum-dots">${data.map((_, index) => `<button type="button" class="home-forum-dot${index === 0 ? " active" : ""}" data-slide="${index}" aria-label="Artikel ${index + 1}"></button>`).join("")}</div>`;
+
+      container.querySelectorAll(".home-forum-image").forEach((image) => {
+        image.addEventListener("error", () => {
+          const fallback = document.createElement("div");
+          fallback.className = "home-forum-image-placeholder post-image-unavailable";
+          fallback.textContent = "Gambar tidak dapat dimuat";
+          image.replaceWith(fallback);
+        }, { once: true });
+      });
 
       document.querySelectorAll(".home-forum-dot").forEach((dot) => {
         dot.addEventListener("click", () => {

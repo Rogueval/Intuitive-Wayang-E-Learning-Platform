@@ -102,6 +102,15 @@
       </article>`;
     }).join("");
 
+    container.querySelectorAll(".forum-post-image").forEach((image) => {
+      image.addEventListener("error", () => {
+        const fallback = document.createElement("div");
+        fallback.className = "post-image-unavailable";
+        fallback.textContent = "Gambar tidak dapat dimuat. Periksa bucket post-images di Supabase.";
+        image.replaceWith(fallback);
+      }, { once: true });
+    });
+
     container.querySelectorAll(".forum-open-post").forEach((button) => {
       button.addEventListener("click", () => openPost(Number(button.dataset.postId)));
     });
@@ -136,14 +145,100 @@
       delete form.dataset.editPostId;
       document.querySelector("#post-dialog h2").textContent = "Buat artikel";
       document.getElementById("post-submit").textContent = "Publikasikan";
+      document.getElementById("post-upload-progress").hidden = true;
+      document.getElementById("post-image-preview").hidden = true;
+      document.getElementById("post-image-preview").removeAttribute("src");
+      document.getElementById("post-message").textContent = "";
       document.getElementById("post-dialog").showModal();
     });
 
     document.querySelector(".forum-dialog-close").addEventListener("click", () => document.getElementById("post-dialog").close());
     document.getElementById("post-form").addEventListener("submit", createPost);
+    document.getElementById("post-image").addEventListener("change", previewPostImage);
 
     document.getElementById("post-detail-dialog").addEventListener("click", (event) => {
       if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+  }
+
+  function previewPostImage(event) {
+    const file = event.target.files?.[0];
+    const preview = document.getElementById("post-image-preview");
+    const message = document.getElementById("post-message");
+    message.textContent = "";
+
+    if (!file) {
+      preview.hidden = true;
+      preview.removeAttribute("src");
+      return;
+    }
+
+    if (file.type !== "image/png" || !file.name.toLowerCase().endsWith(".png")) {
+      event.target.value = "";
+      preview.hidden = true;
+      message.textContent = "Pilih file PNG yang valid.";
+      return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      event.target.value = "";
+      preview.hidden = true;
+      message.textContent = "Ukuran gambar maksimal 3 MB.";
+      return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  }
+
+  function uploadPostImage(file, path) {
+    return new Promise((resolve, reject) => {
+      const progressWrap = document.getElementById("post-upload-progress");
+      const progressBar = document.getElementById("post-upload-bar");
+      const progressLabel = document.getElementById("post-upload-label");
+      const progressPercent = document.getElementById("post-upload-percent");
+      const uploadUrl = `${config.url.replace(/\/$/, "")}/storage/v1/object/post-images/${path.split("/").map(encodeURIComponent).join("/")}`;
+      const request = new XMLHttpRequest();
+
+      progressWrap.hidden = false;
+      progressBar.value = 0;
+      progressLabel.textContent = "Mengunggah gambar…";
+      progressPercent.textContent = "0%";
+
+      request.open("POST", uploadUrl);
+      request.setRequestHeader("apikey", config.anonKey);
+      request.setRequestHeader("Authorization", `Bearer ${session.access_token}`);
+      request.setRequestHeader("Content-Type", "image/png");
+      request.setRequestHeader("cache-control", "max-age=3600");
+
+      request.upload.addEventListener("progress", (event) => {
+        if (!event.lengthComputable) return;
+        const percent = Math.round((event.loaded / event.total) * 100);
+        progressBar.value = percent;
+        progressPercent.textContent = `${percent}%`;
+      });
+
+      request.addEventListener("load", () => {
+        if (request.status >= 200 && request.status < 300) {
+          progressBar.value = 100;
+          progressPercent.textContent = "100%";
+          progressLabel.textContent = "Gambar berhasil diunggah";
+          resolve();
+        } else {
+          let reason = `Upload gagal (HTTP ${request.status}).`;
+          try {
+            const response = JSON.parse(request.responseText);
+            reason = response.message || response.error || reason;
+          } catch (_) {
+            if (request.responseText) reason = request.responseText;
+          }
+          reject(new Error(reason));
+        }
+      });
+
+      request.addEventListener("error", () => reject(new Error("Koneksi terputus saat mengunggah gambar.")));
+      request.addEventListener("abort", () => reject(new Error("Upload gambar dibatalkan.")));
+      request.send(file);
     });
   }
 
@@ -160,7 +255,7 @@
     const imageFile = document.getElementById("post-image").files?.[0];
 
     if (imageFile) {
-      if (imageFile.type !== "image/png") {
+      if (imageFile.type !== "image/png" || !imageFile.name.toLowerCase().endsWith(".png")) {
         submit.disabled = false;
         message.textContent = "Hanya file PNG yang diperbolehkan.";
         return;
@@ -172,12 +267,11 @@
       }
 
       const imagePath = `${session.user.id}/${crypto.randomUUID()}.png`;
-      const { error: uploadError } = await supabase.storage
-        .from("post-images")
-        .upload(imagePath, imageFile, { contentType: "image/png", cacheControl: "3600" });
-
-      if (uploadError) {
+      try {
+        await uploadPostImage(imageFile, imagePath);
+      } catch (uploadError) {
         submit.disabled = false;
+        document.getElementById("post-upload-label").textContent = "Upload gagal";
         message.textContent = uploadError.message;
         return;
       }
@@ -226,6 +320,8 @@
     document.getElementById("post-submit").textContent = "Publikasikan";
     delete document.getElementById("post-form").dataset.editPostId;
     document.getElementById("post-dialog").close();
+    document.getElementById("post-upload-progress").hidden = true;
+    document.getElementById("post-image-preview").hidden = true;
     await loadPosts();
   }
 
@@ -236,6 +332,17 @@
     document.getElementById("post-title").value = post.title;
     document.getElementById("post-topic").value = post.topic;
     document.getElementById("post-content").value = post.content;
+    document.getElementById("post-image").value = "";
+    document.getElementById("post-message").textContent = "";
+    document.getElementById("post-upload-progress").hidden = true;
+    const preview = document.getElementById("post-image-preview");
+    if (post.image_url) {
+      preview.src = post.image_url;
+      preview.hidden = false;
+    } else {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
     document.querySelector("#post-dialog h2").textContent = "Edit artikel (1 kali)";
     document.getElementById("post-submit").textContent = "Simpan perubahan";
 
@@ -283,7 +390,8 @@
       <article class="forum-detail">
         <span class="forum-detail-topic">${escapeHtml(post.topic)}</span>
         <h1>${escapeHtml(post.title)}</h1>
-        <p class="forum-detail-author">oleh ${escapeHtml(profile.full_name || "Pengguna")}${profileBadges(profile)} · ${formatDate(post.created_at)}</p>
+        <p class="forum-detail-author">oleh ${escapeHtml(profile.full_name || "Pengguna")}${profileBadges(profile)} · ${formatDate(post.created_at)}${post.edit_count > 0 ? ' <span class="edited-label">(diedit)</span>' : ""}</p>
+        ${post.image_url ? `<img class="forum-post-image" src="${escapeHtml(post.image_url)}" alt="Gambar diskusi ${escapeHtml(post.title)}">` : ""}
         <div class="forum-detail-content">${escapeHtml(post.content).replace(/\n/g, "<br>")}</div>
       </article>
       <section class="forum-comments">
@@ -291,6 +399,15 @@
         <div id="comment-list">${renderComments(comments || [])}</div>
         ${session ? `<form id="comment-form"><textarea id="comment-content" rows="3" required maxlength="2000" placeholder="Tulis tanggapan…"></textarea><button class="forum-primary" type="submit">Kirim tanggapan</button></form>` : `<p class="forum-login-note">Masuk untuk menulis tanggapan.</p>`}
       </section>`;
+
+    detail.querySelectorAll(".forum-post-image").forEach((image) => {
+      image.addEventListener("error", () => {
+        const fallback = document.createElement("div");
+        fallback.className = "post-image-unavailable";
+        fallback.textContent = "Gambar tidak dapat dimuat. Periksa bucket post-images di Supabase.";
+        image.replaceWith(fallback);
+      }, { once: true });
+    });
 
     detail.querySelector(".detail-close").addEventListener("click", () => document.getElementById("post-detail-dialog").close());
 

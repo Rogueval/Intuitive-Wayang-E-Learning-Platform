@@ -68,6 +68,11 @@
         <label>Gambar PNG <span class="forum-input-hint">Opsional · maks. 3 MB</span>
           <input id="post-image" type="file" accept="image/png,.png">
         </label>
+        <div id="post-upload-progress" class="post-upload-progress" hidden>
+          <div class="post-upload-status"><span id="post-upload-label">Mengunggah gambar…</span><span id="post-upload-percent">0%</span></div>
+          <progress id="post-upload-bar" max="100" value="0">0%</progress>
+        </div>
+        <img id="post-image-preview" class="post-image-preview" alt="Pratinjau gambar" hidden>
         <p id="post-message" class="forum-message"></p>
         <button id="post-submit" class="forum-primary" type="submit">Publikasikan</button>
       </form>
