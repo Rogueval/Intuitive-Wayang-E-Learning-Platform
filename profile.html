@@ -29,6 +29,32 @@
             </div>
           </div>
 
+          <section id="profile-level" class="profile-level" hidden aria-labelledby="profile-level-title">
+            <div class="profile-level-header">
+              <div>
+                <p class="forum-eyebrow">Pangkat komunitas</p>
+                <h2 id="profile-level-title">Level Wayang</h2>
+              </div>
+              <span id="profile-rank-badge" class="rank-badge">Memuat…</span>
+            </div>
+            <div class="profile-level-xp">
+              <strong id="profile-total-xp">0 XP</strong>
+              <span id="profile-level-progress-text">Memuat kemajuan…</span>
+            </div>
+            <progress id="profile-level-progress" max="1" value="0" aria-label="Kemajuan XP menuju pangkat berikutnya"></progress>
+            <p id="profile-level-status" class="profile-level-status" role="status" aria-live="polite"></p>
+            <details class="profile-level-rules">
+              <summary>Aturan XP dan pangkat</summary>
+              <ul>
+                <li>Artikel baru yang dipublikasikan memberi 40 XP jika judul minimal 8 karakter dan isi minimal 300 karakter non-spasi. Maksimal 2 artikel ber-XP per bulan; artikel duplikat dalam 90 hari tidak dihitung.</li>
+                <li>Mengedit tidak memberi XP tambahan. Jika artikel ber-XP dihapus atau diedit hingga tidak memenuhi syarat, XP-nya dibatalkan.</li>
+                <li>Trivia memberi 5 XP untuk jawaban benar pertama pada pertanyaan yang dibuat orang lain. Jawaban salah, percobaan ulang, dan pertanyaan buatan sendiri tidak memberi XP. Maksimal 50 XP trivia per bulan.</li>
+                <li>Bronze: 0–199 XP; Silver: 200–499; Gold: 500–999; Platinum: 1.000+. XP bersifat kumulatif dan tidak reset; Platinum adalah pangkat tertinggi.</li>
+              </ul>
+              <p>Batas normal maksimal 130 XP per bulan. XP dihitung otomatis oleh server agar kiriman berulang tidak bisa digunakan untuk farming.</p>
+            </details>
+          </section>
+
           <form id="profile-form" class="profile-form" hidden>
             <label>Nama lengkap
               <input id="profile-name-input" type="text" required maxlength="80">

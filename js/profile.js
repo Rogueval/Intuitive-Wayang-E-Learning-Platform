@@ -55,6 +55,7 @@
 
       isOwner = session?.user?.id === profileId;
       await loadProfile();
+      await loadProfileLevel();
       await loadPrivateDetails();
       await loadPosts();
 
@@ -156,6 +157,73 @@
       } else if (fallback) {
         fallback.hidden = false;
       }
+    }
+  }
+
+  async function loadProfileLevel() {
+    const panel = document.getElementById("profile-level");
+    if (!panel) return;
+    panel.hidden = false;
+
+    const status = document.getElementById("profile-level-status");
+    const badge = document.getElementById("profile-rank-badge");
+    const totalXpDisplay = document.getElementById("profile-total-xp");
+    const progress = document.getElementById("profile-level-progress");
+    const progressText = document.getElementById("profile-level-progress-text");
+    const showUnavailable = (message) => {
+      status.textContent = message;
+      badge.textContent = "—";
+      totalXpDisplay.textContent = "—";
+      progress.hidden = true;
+      progressText.textContent = "";
+    };
+    const { data, error } = await supabase.rpc("get_member_level", {
+      target_user_id: profileId
+    });
+
+    if (error) {
+      showUnavailable("Pangkat belum dapat dimuat. Pastikan pembaruan XP pada supabase-forum.sql sudah diterapkan.");
+      console.error("Gagal memuat pangkat anggota.", error);
+      return;
+    }
+
+    const level = data?.[0];
+    const totalXp = Number(level?.total_xp);
+    const tier = level?.tier;
+    const tierClass = { Bronze: "bronze", Silver: "silver", Gold: "gold", Platinum: "platinum" }[tier];
+    if (!level || !Number.isFinite(totalXp) || totalXp < 0 || !tierClass) {
+      showUnavailable("Data pangkat belum tersedia dengan format yang benar.");
+      console.error("Data pangkat anggota tidak valid.", level);
+      return;
+    }
+
+    badge.textContent = tier;
+    badge.className = `rank-badge rank-${tierClass}`;
+    totalXpDisplay.textContent = `${totalXp.toLocaleString("id-ID")} XP`;
+
+    progress.hidden = false;
+    const nextTierXp = level.next_tier_xp === null ? null : Number(level.next_tier_xp);
+    const tierFloor = Number(level.tier_floor);
+    if (tier === "Platinum" && nextTierXp === null) {
+      progress.max = 1;
+      progress.value = 1;
+      progressText.textContent = "Pangkat tertinggi telah tercapai.";
+    } else if (
+      tier !== "Platinum"
+      && Number.isFinite(tierFloor)
+      && tierFloor >= 0
+      && tierFloor <= totalXp
+      && Number.isFinite(nextTierXp)
+      && nextTierXp > totalXp
+      && nextTierXp > tierFloor
+      && level.next_tier
+    ) {
+      progress.max = nextTierXp - tierFloor;
+      progress.value = Math.max(0, totalXp - tierFloor);
+      progressText.textContent = `${(nextTierXp - totalXp).toLocaleString("id-ID")} XP lagi menuju ${level.next_tier}.`;
+    } else {
+      showUnavailable("Data kemajuan pangkat belum tersedia dengan benar.");
+      console.error("Data kemajuan pangkat anggota tidak valid.", level);
     }
   }
 

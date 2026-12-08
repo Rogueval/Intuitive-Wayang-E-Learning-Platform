@@ -1520,6 +1520,31 @@ footer nav a {
 .profile-heading { min-width: 0; padding-bottom: 4px; }
 .profile-heading h1 { font-size: 34px; }
 .profile-heading p:last-child { margin: 0; color: #cdbd9e; }
+.profile-level {
+  margin: 0 28px 22px;
+  padding: 18px;
+  border: 1px solid rgba(224, 172, 76, .28);
+  border-radius: 12px;
+  background: #1b100b;
+}
+.profile-level-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-level-header .forum-eyebrow { margin: 0 0 3px; }
+.profile-level-header h2 { margin: 0; color: var(--gold2); font-size: 19px; }
+.rank-badge { display: inline-flex; align-items: center; border: 1px solid; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.rank-bronze { border-color: #b97646; background: rgba(159, 87, 43, .2); color: #edb27e; }
+.rank-silver { border-color: #aab8c7; background: rgba(126, 145, 164, .16); color: #e2eaf3; }
+.rank-gold { border-color: #d7a93e; background: rgba(215, 169, 62, .16); color: #ffe08a; }
+.rank-platinum { border-color: #75c9d8; background: rgba(69, 156, 174, .16); color: #c6f4ff; }
+.profile-level-xp { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin: 12px 0 7px; }
+.profile-level-xp strong { color: var(--cream); font-size: 16px; }
+.profile-level-xp span,
+.profile-level-status { color: #cdbd9e; font-size: 12px; }
+.profile-level-progress { display: block; width: 100%; height: 12px; accent-color: var(--gold); }
+.profile-level-status { margin: 5px 0 0; color: #f0ad9d; }
+.profile-level-rules { margin-top: 12px; color: #e9dab6; font-size: 12px; line-height: 1.65; }
+.profile-level-rules summary { color: var(--gold2); font-weight: 700; cursor: pointer; }
+.profile-level-rules ul { display: grid; gap: 6px; margin: 8px 0; padding-left: 20px; }
+.profile-level-rules p { margin: 0; color: #cdbd9e; }
 .profile-form { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; padding: 20px 28px 28px; border-top: 1px solid var(--line); }
 .profile-form label { display: grid; gap: 6px; color: var(--gold2); }
 .profile-form input { width: 100%; }
@@ -2203,6 +2228,7 @@ footer nav a {
   .topic-filter { width: auto; white-space: nowrap; }
   .profile-main { align-items: start; flex-direction: column; }
   .profile-heading { padding-bottom: 0; }
+  .profile-level { margin-inline: 16px; padding: 14px; }
   .profile-form { grid-template-columns: 1fr; }
   .profile-form .forum-primary { grid-column: 1; }
   .map-layout { grid-template-columns: 1fr; }
