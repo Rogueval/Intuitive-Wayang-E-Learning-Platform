@@ -95,15 +95,20 @@
       timeZone: "Asia/Singapore",
       hour: "2-digit",
       minute: "2-digit",
+      second: "2-digit",
       hourCycle: "h23"
     });
     function updateSingaporeClock() {
       var now = new Date();
       singaporeClock.textContent = singaporeTimeFormatter.format(now) + " SGT";
       singaporeClock.dateTime = now.toISOString();
-      window.setTimeout(updateSingaporeClock, 60000 - (now.getTime() % 60000));
     }
     updateSingaporeClock();
+    window.setInterval(updateSingaporeClock, 1000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) updateSingaporeClock();
+    });
+    window.addEventListener("focus", updateSingaporeClock);
   }
 
   var footer = document.getElementById("site-footer");
