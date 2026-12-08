@@ -295,12 +295,13 @@ h1 em {
   font-size: 0.9em;
 }
 
-.hero .txt > svg {
-  box-sizing: content-box;
-  padding: 8px;
-  border: 1px solid rgba(224, 172, 76, .52);
-  border-radius: 50%;
-  background: rgba(25, 13, 8, .26);
+.hero .hero-emblem {
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 4px;
+  color: var(--gold);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35));
 }
 
 .q {
@@ -343,14 +344,6 @@ h1 em {
   max-height: 460px;
   justify-self: end;
 }
-.aw {
-  position: absolute;
-  width: 130px;
-  color: var(--gold);
-  opacity: 0.85;
-  pointer-events: none;
-}
-
 .home-activity {
   border-top: 1px solid rgba(224, 172, 76, .18);
   border-bottom: 1px solid rgba(224, 172, 76, .18);

@@ -6,8 +6,7 @@
   var SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="sun"><stop offset="0" stop-color="#ffd58c" stop-opacity=".95"/><stop offset="1" stop-color="#ffd58c" stop-opacity="0"/></radialGradient>
 <radialGradient id="kel"><stop offset="0" stop-color="#ffc766"/><stop offset="1" stop-color="#7a3a12"/></radialGradient>
-<symbol id="garuda" viewBox="0 0 100 100"><path d="M50 14c-4 0-7 4-6 8L26 15C18 13 9 17 3 26c8-2 14-1 20 3-6 0-12 3-16 9 8-3 15-2 21 2l15 6v22h12V46l15-6c6-4 13-5 21-2-4-6-10-9-16-9 6-4 12-5 20-3-6-9-15-13-23-11l-18 7c1-4-2-8-6-8z" fill="currentColor"/><path d="M38 50h24v24q-12 9-24 0z" fill="#b0121b"/><path d="M38 62h24v6H38z" fill="#fff"/></symbol>
-<symbol id="awan" viewBox="0 0 120 80"><path d="M2 76C2 44 30 30 50 42C64 50 58 66 46 64C36 62 38 50 48 52M20 76C20 56 38 50 50 58M40 32C50 8 84 6 98 26C108 40 96 54 84 48C76 44 80 34 88 36M70 14C74 4 96 2 110 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="gunungan" viewBox="0 0 100 100"><path d="M50 7C42 23 24 37 18 54c-8 25 8 39 32 39s40-14 32-39C76 37 58 23 50 7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M50 25v55m0-39c-9-3-17 1-23 8m23-8c9-3 17 1 23 8m-23 4c-8-2-14 1-19 6m19-6c8-2 14 1 19 6M37 77h26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="33" r="3" fill="currentColor"/></symbol>
 <symbol id="stupa" viewBox="0 0 30 50"><path d="M15 0l2 8c9 4 11 14 11 24v5H2v-5c0-10 2-20 11-24z" fill="#1a0c06"/></symbol>
 <symbol id="gun" viewBox="0 0 60 100"><path d="M30 2C38 25 56 40 56 68c0 20-12 30-26 30S4 88 4 68C4 40 22 25 30 2z" fill="#1a0e08" stroke="#e0ac4c" stroke-width="2.5"/><path d="M30 20c4 18 16 28 16 48 0 14-8 22-16 22S14 82 14 68c0-20 12-30 16-48zM30 40v50M30 56l-10 10M30 56l10 10" fill="none" stroke="#e0ac4c" stroke-width="1.5"/></symbol>
 </defs></svg>`;
@@ -54,6 +53,7 @@
     '<button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>' +
     '<nav id="nav" aria-label="Menu utama">' +
     link("beranda") +
+    link("artikel") +
     '<div class="dd' + (cur === "wayang" || cur === "wayang-ar" ? " on" : "") + '" id="dd">' +
     '<button aria-haspopup="true" aria-expanded="false">Wayang &amp; Pancasila ▾</button>' +
     '<div class="menu">' + link("wayang") + link("wayang-ar") + "</div></div>" +
