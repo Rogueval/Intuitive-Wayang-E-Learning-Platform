@@ -221,8 +221,30 @@
       const { data } = await supabase.auth.getSession();
       addHeaderControls(data.session);
 
-      supabase.auth.onAuthStateChange((_event, session) => {
+      supabase.auth.onAuthStateChange(async (event, session) => {
         addHeaderControls(session);
+
+        if (event === "SIGNED_IN" && session?.user) {
+          const welcomeKey = `welcomed_${session.user.id}_${session.user.last_sign_in_at}`;
+          if (sessionStorage.getItem(welcomeKey)) return;
+          sessionStorage.setItem(welcomeKey, "1");
+
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("full_name")
+            .eq("id", session.user.id)
+            .maybeSingle();
+
+          const displayName =
+            profile?.full_name ||
+            session.user.user_metadata?.full_name ||
+            session.user.email?.split("@")[0] ||
+            "Pengguna";
+
+          if (typeof window.showWelcomeToast === "function") {
+            window.showWelcomeToast(displayName);
+          }
+        }
       });
     } catch (error) {
       addHeaderControls(null);
